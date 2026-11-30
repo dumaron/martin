@@ -18,6 +18,25 @@ base_url = 'https://api.ynab.com/v1/budgets'
 headers = {'Authorization': f'Bearer {settings.YNAB_API_TOKEN}', 'Content-Type': 'application/json'}
 
 
+class YnabApiError(requests.HTTPError):
+	pass
+
+
+def get_error_detail(response):
+	try:
+		error = response.json()['error']
+		return f'{error["name"]}: {error["detail"]}'
+	except (ValueError, KeyError, TypeError):
+		return response.text
+
+
+def raise_for_ynab_status(response):
+	try:
+		response.raise_for_status()
+	except requests.HTTPError as error:
+		raise YnabApiError(f'{error} ({get_error_detail(response)})', response=response) from error
+
+
 def get_uncleared_expenses(budget_id, server_knowledge) -> YnabTransactionListData:
 	"""
 	Fetch and validate uncleared transactions from YNAB API
@@ -28,7 +47,7 @@ def get_uncleared_expenses(budget_id, server_knowledge) -> YnabTransactionListDa
 		headers=headers,
 	)
 
-	response.raise_for_status()
+	raise_for_ynab_status(response)
 
 	response_data = response.json()
 	validated_response = YnabTransactionListResponse(**response_data)
@@ -50,7 +69,7 @@ def clear_transaction(transaction, amount=None):
 		data=json.dumps(data),
 	)
 
-	response.raise_for_status()
+	raise_for_ynab_status(response)
 
 	return response.json()
 
@@ -61,7 +80,7 @@ def get_categories(budget_id):
 	"""
 
 	response = requests.get(f'{base_url}/{budget_id}/categories', headers=headers)
-	response.raise_for_status()
+	raise_for_ynab_status(response)
 	data = response.json()['data']
 	categories = list(chain.from_iterable(map(lambda x: x['categories'], data['category_groups'])))
 	return categories
@@ -87,7 +106,7 @@ def create_transaction(budget_id, account_id, amount, date, memo, ynab_category)
 
 	response = requests.post(f'{base_url}/{budget_id}/transactions', headers=headers, data=json.dumps(data))
 
-	response.raise_for_status()
+	raise_for_ynab_status(response)
 
 	validated_response = YnabTransactionCreationResponse(**response.json())
 
