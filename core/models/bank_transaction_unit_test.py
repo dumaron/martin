@@ -5,23 +5,6 @@ from django.test import SimpleTestCase
 from core.models import BankTransaction
 
 
-class FindDatesInDescriptionTest(SimpleTestCase):
-	def test_returns_dates_in_order(self):
-		"""Every slash-separated date of the description comes back, in order of appearance."""
-		self.assertEqual(
-			BankTransaction.find_dates_in_description('Ins: 25/04/2024 11:05:42 Cau: Proforma nr. 23 del 24/04/2024'),
-			[date(2024, 4, 25), date(2024, 4, 24)],
-		)
-
-	def test_skips_impossible_dates(self):
-		"""A text shaped like a date that does not exist on the calendar is not returned."""
-		self.assertEqual(BankTransaction.find_dates_in_description('Pagamento del 31/02/25'), [])
-
-	def test_ignores_dotted_dates(self):
-		"""Dates written with dots are not taken, as in Credem they are invoice dates."""
-		self.assertEqual(BankTransaction.find_dates_in_description('BONIFICO A DEBITO FT N. 52 DEL 31.07.25'), [])
-
-
 class FindTransactionDateInDescriptionTest(SimpleTestCase):
 	def test_credem_card_payment(self):
 		"""A Credem card payment gets the date written next to the payment time."""
@@ -99,6 +82,23 @@ class FindTransactionDateInDescriptionTest(SimpleTestCase):
 		self.assertIsNone(
 			BankTransaction.find_transaction_date_in_description(
 				'IMPOSTA BOLLO CONTO CORRENTE DPR642/72-DM24/5/2012', date(2024, 4, 2)
+			)
+		)
+
+	def test_skips_impossible_dates(self):
+		"""A text shaped like a date that does not exist on the calendar is skipped, and the next date is taken instead."""
+		self.assertEqual(
+			BankTransaction.find_transaction_date_in_description(
+				'Pagamento del 31/02/25 eseguito il 01/03/25', date(2025, 3, 3)
+			),
+			date(2025, 3, 1),
+		)
+
+	def test_ignores_dotted_dates(self):
+		"""Dates written with dots are not taken, as in Credem they are invoice dates."""
+		self.assertIsNone(
+			BankTransaction.find_transaction_date_in_description(
+				'BONIFICO A DEBITO FT N. 52 DEL 31.07.25', date(2025, 8, 6)
 			)
 		)
 

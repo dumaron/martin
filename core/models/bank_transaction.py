@@ -1,6 +1,7 @@
 import datetime as dt
 import re
 from datetime import datetime
+from io import StringIO
 
 from django.db import models
 from django.db.models.functions import Coalesce
@@ -16,8 +17,9 @@ MAX_TIME_FROM_TRANSACTION_TO_BOOKING = dt.timedelta(days=60)
 def fix_italian_floating_point(string):
 	return string.replace('.', '').replace(',', '.')
 
-
-def clean_description(description):
+# Man... I don't know. I kinda miss the fp-ts world where I could just say something similar to:
+# clean_description = compose(String.split, String.join(' '))
+def clean_description(description: str) -> str:
 	return ' '.join(description.split())
 
 
@@ -51,14 +53,14 @@ class BankTransaction(models.Model):
 	# - the day used for money value reference (value date);
 	# - eventual dates written within the transaction description.
 	#
-	# Bank exports include a different combination of dates, so we need to be careful when matching transactions: while
-	# only the event date is interesting when pairing with a YNAB entry, if an export does not include it (I'm looking at
-	# you Credem), we need to match on other attributes.
+	# Bank exports include different combinations of dates, so we need to be careful when handling those. The transaction
+	# date is the only one meaningful for matching with a YNAB entry, while the booking date is useful to find potential
+	# duplicates.
 	#
-	# The booking date is stored as it comes from the exports, and it is empty when the export does not include it: the
-	# nullability is required by the data nature. Both Fineco ("Data_Operazione", despite its name) and Credem give me
-	# the booking date, which is usually 2/3 days later than when the transaction occurred. Unicredit is just kept for
-	# archiving purposes, and its exports had the booking date ("Data Registrazione").
+	# The booking date is stored as it comes from the exports, and every export includes it, so it is always there. Both
+	# Fineco ("Data_Operazione", despite its name) and Credem give me the booking date, which is usually 2/3 days later
+	# than when the transaction occurred. Unicredit is just kept for archiving purposes, and its exports had the booking
+	# date ("Data Registrazione").
 	# No export includes the transaction date: it is filled with the date written within the description, if any.
 	# The value date is not stored, as I have no use for it.
 	#
@@ -66,10 +68,9 @@ class BankTransaction(models.Model):
 	# match the date the event triggering the transaction has happened. It is calculated by the database from the dates
 	# above, and having a single field containing the "best" I can do for a single transaction is not that bad after all.
 	#
-	# I will maybe add a tooltip on the UI when matching Credem transactions to remind myself that a perfect date match
-	# when doing pairing for the shared account is very hard to occur.
+	# It should be deleted soon, as using transaction date and booking date in their specific context is more precise.
 	transaction_date = models.DateField(null=True, blank=True)
-	booking_date = models.DateField(null=True, blank=True)
+	booking_date = models.DateField()
 	date = models.GeneratedField(
 		expression=Coalesce('transaction_date', 'booking_date'),
 		output_field=models.DateField(),
@@ -78,7 +79,7 @@ class BankTransaction(models.Model):
 
 	amount = models.DecimalField(max_digits=10, decimal_places=2)
 	matched_ynab_transaction = models.ForeignKey(
-		'YnabTransaction', null=True, blank=True, on_delete=models.CASCADE
+		'YnabTransaction', null=True, blank=True, on_delete=models.CASCADE # TODO question: should I use related names?
 	)
 	paired_on = models.DateTimeField(null=True, blank=True)
 	snoozed_on = models.DateTimeField(null=True, blank=True)
@@ -86,8 +87,10 @@ class BankTransaction(models.Model):
 	# We consider "duplicate" bank transactions the ones that are the same transaction in the real world, but have a
 	# slightly different description in the original bank exports. This is often caused by banks changing transaction
 	# description from one import to another.
-	# I want to link the two (or more??) transactions together, as it can be useful in the future to list all the
+	#
+	# I have to link the two (or more??) transactions together, as it can be useful in the future to list all the
 	# possible variations in the future.
+	#
 	# I wonder if it could make sense to switch instead to an "alias" data model, where a transaction might have many
 	# descriptions. Mah.
 	duplicate_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)
@@ -103,15 +106,11 @@ class BankTransaction(models.Model):
 			models.UniqueConstraint(
 				'description', 'date', 'amount', name='bank-transaction-uniqueness-description-date-amount'
 			),
-			models.CheckConstraint(
-				condition=models.Q(transaction_date__isnull=False) | models.Q(booking_date__isnull=False),
-				name='bank-transaction-has-a-date',
-			),
 		)
 		db_table = 'bank_transactions'
 
 	@staticmethod
-	def find_dates_in_description(description: str) -> list[dt.date]:
+	def find_transaction_date_in_description(description: str, booking_date: dt.date) -> dt.date | None:
 		def to_date(match: re.Match) -> dt.date | None:
 			day, month, year = map(int, match.groups())
 			try:
@@ -119,19 +118,15 @@ class BankTransaction(models.Model):
 			except ValueError:
 				return None
 
+		def is_plausible(date: dt.date | None) -> bool:
+			# Important piece of domain logic here: a date found in the description is plausible only if:
+			# - is not too far from the booking date
+			# - is not before the booking date
+			return date is not None and dt.timedelta(0) <= booking_date - date <= MAX_TIME_FROM_TRANSACTION_TO_BOOKING
+
 		return pipe(
 			DATE_D_M_Y.finditer(description),
 			lmap(to_date),
-			lfilter(lambda date: date is not None),
-		)
-
-	@staticmethod
-	def find_transaction_date_in_description(description: str, booking_date: dt.date) -> dt.date | None:
-		def is_plausible(date: dt.date) -> bool:
-			return dt.timedelta(0) <= booking_date - date <= MAX_TIME_FROM_TRANSACTION_TO_BOOKING
-
-		return pipe(
-			BankTransaction.find_dates_in_description(description),
 			lfilter(is_plausible),
 			first_or_none,
 		)
@@ -153,7 +148,6 @@ class BankTransaction(models.Model):
 	@classmethod
 	def from_credem_csv_row(cls, row, file_import):
 		description = clean_description(row['Descrizione:'])
-		# Unfortunately, only booking date from Credem
 		booking_date = datetime.strptime(row['Data contabile'], '%d/%m/%Y').date()
 
 		return cls(
