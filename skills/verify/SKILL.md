@@ -19,7 +19,7 @@ DATABASE_PATH=$SCRATCH/verify.sqlite3 pipenv run python manage.py runserver 127.
 
 - All pages require login. Auth is at `/accounts/login/`: GET it with `curl -c jar` to get the csrftoken cookie, then POST `username`, `password`, `csrfmiddlewaretoken` (send `-e <login-url>` as referer).
 - Page URLs come from the `Page` class (`apps/website/pages/page.py`): main render at `<base_route>`, actions at `<base_route>/<action-name>`. Check the rendered `<form action=...>` rather than guessing.
-- Bank imports need `BankAccount` rows with hardcoded ids (Fineco=2, Credem=3 — see `core/models/bank_transaction.py`); seed them in the scratch DB before importing or the FK constraint fails.
+- Bank imports need `BankAccount` rows with hardcoded ids (Fineco=2, Credem=3 — see `apps/website/pages/bank_export_import/bank_export_import.py`); seed them in the scratch DB before importing or the FK constraint fails.
 
 ## Gotchas
 

@@ -9,7 +9,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from openpyxl import Workbook, load_workbook
 
 from core.models import BankAccount, BankFileImport, BankTransaction
-from core.models.bank_transaction import CREDEM_BANK_ACCOUNT_ID, FINECO_BANK_ACCOUNT_ID
 from core.tests.base import FileCleanupTestCase
 
 FIXTURES = Path(__file__).parent / 'bank_file_import_fixtures'
@@ -17,6 +16,11 @@ FIXTURES = Path(__file__).parent / 'bank_file_import_fixtures'
 
 class BankFileImportFinecoHeaderDetectionTest(FileCleanupTestCase):
 	"""Test the _find_fineco_header_row method of BankFileImport model."""
+
+	def setUp(self):
+		self.bank_account = BankAccount.objects.create(
+			name='Fineco', iban='IT00X0000000000000000000002', personal=True
+		)
 
 	def _create_test_xlsx_file(self, header_rows_before_data):
 		"""
@@ -64,7 +68,9 @@ class BankFileImportFinecoHeaderDetectionTest(FileCleanupTestCase):
 		# Mock the file processing to avoid actual file operations during save
 		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
 			file_import = BankFileImport.objects.create(
-				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT, bank_file=mock_file
+				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
+				bank_file=mock_file,
+				bank_account=self.bank_account,
 			)
 
 		# Test the _find_fineco_header_row method
@@ -89,7 +95,9 @@ class BankFileImportFinecoHeaderDetectionTest(FileCleanupTestCase):
 		# Mock the file processing to avoid actual file operations during save
 		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
 			file_import = BankFileImport.objects.create(
-				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT, bank_file=mock_file
+				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
+				bank_file=mock_file,
+				bank_account=self.bank_account,
 			)
 
 		# Test the _find_fineco_header_row method
@@ -113,7 +121,9 @@ class BankFileImportFinecoHeaderDetectionTest(FileCleanupTestCase):
 		# Mock the file processing to avoid actual file operations during save
 		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
 			file_import = BankFileImport.objects.create(
-				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT, bank_file=mock_file
+				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
+				bank_file=mock_file,
+				bank_account=self.bank_account,
 			)
 
 		# Test the _find_fineco_header_row method
@@ -157,16 +167,15 @@ class BankFileImportFinecoHeaderDetectionTest(FileCleanupTestCase):
 
 class BankFileImportSaveTest(FileCleanupTestCase):
 	def setUp(self):
-		BankAccount.objects.create(
-			id=FINECO_BANK_ACCOUNT_ID, name='Fineco', iban='IT00X0000000000000000000002', personal=True
-		)
-		BankAccount.objects.create(
-			id=CREDEM_BANK_ACCOUNT_ID, name='Credem', iban='IT00X0000000000000000000003', personal=False
+		self.bank_account = BankAccount.objects.create(
+			name='Personal', iban='IT00X0000000000000000000002', personal=True
 		)
 
 	def import_fixture(self, file_name, file_type):
 		with open(FIXTURES / file_name, 'rb') as fixture:
-			return BankFileImport.objects.create(file_type=file_type, bank_file=File(fixture, name=file_name))
+			return BankFileImport.objects.create(
+				file_type=file_type, bank_file=File(fixture, name=file_name), bank_account=self.bank_account
+			)
 
 	def test_fineco_export(self):
 		"""A Fineco export stores its Data_Operazione as booking date and the date in the description as transaction date, skipping the rows not yet booked."""
@@ -250,6 +259,7 @@ class BankFileImportSaveTest(FileCleanupTestCase):
 		file_import = BankFileImport.objects.create(
 			file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
 			bank_file=SimpleUploadedFile('fineco_export.xlsx', xlsx_buffer.getvalue()),
+			bank_account=self.bank_account,
 		)
 
 		file_import.refresh_from_db()
@@ -266,6 +276,7 @@ class BankFileImportSaveTest(FileCleanupTestCase):
 		file_import = BankFileImport.objects.create(
 			file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
 			bank_file=SimpleUploadedFile('credem_export.csv', content),
+			bank_account=self.bank_account,
 		)
 
 		file_import.refresh_from_db()
