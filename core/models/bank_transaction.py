@@ -170,6 +170,7 @@ class BankTransaction(models.Model):
 		return (
 			BankTransaction.objects.filter(amount=self.amount, date=self.date, paired_on__isnull=False)
 			.exclude(id=self.id)
+			.select_related('file_import__bank_account')
 			.first()
 		)
 
