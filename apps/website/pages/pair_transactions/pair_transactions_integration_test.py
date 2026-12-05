@@ -449,3 +449,45 @@ class SnoozeBankTransactionTest(TestCase):
 		self.bank_transaction.refresh_from_db()
 		self.assertEqual(response.status_code, 404)
 		self.assertIsNone(self.bank_transaction.snoozed_on)
+
+
+class PairingKindTest(TestCase):
+	def setUp(self):
+		self.client.force_login(User.objects.create_user(username='tester'))
+
+	def create_transaction_on_account(self, personal: bool) -> BankTransaction:
+		bank_account = BankAccount.objects.create(
+			name='Personal' if personal else 'Shared', iban='IT60X0542811101000000123456', personal=personal
+		)
+		file_import = BankFileImport.objects.bulk_create(
+			[
+				BankFileImport(
+					file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+					bank_file='uploads/export.csv',
+					bank_account=bank_account,
+				)
+			]
+		)[0]
+		return BankTransaction.objects.create(
+			description='Pagamento POS',
+			amount=Decimal('-12.00'),
+			booking_date=date(2026, 11, 2),
+			file_import=file_import,
+		)
+
+	def get_pairing_page(self, kind: str):
+		return self.client.get(reverse('pair_transactions_page.main_render', kwargs={'kind': kind}))
+
+	def test_personal_account_transaction(self):
+		"""A transaction imported into a personal account is paired on the personal page, and not on the shared one."""
+		bank_transaction = self.create_transaction_on_account(personal=True)
+
+		self.assertEqual(self.get_pairing_page('personal').context['bank_transaction'], bank_transaction)
+		self.assertTemplateUsed(self.get_pairing_page('shared'), 'pair_transactions/pairing_empty.html')
+
+	def test_shared_account_transaction(self):
+		"""A transaction imported into a shared account is paired on the shared page, and not on the personal one."""
+		bank_transaction = self.create_transaction_on_account(personal=False)
+
+		self.assertEqual(self.get_pairing_page('shared').context['bank_transaction'], bank_transaction)
+		self.assertTemplateUsed(self.get_pairing_page('personal'), 'pair_transactions/pairing_empty.html')
