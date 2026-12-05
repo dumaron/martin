@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from django.core.files import File
 from django.core.files.uploadedfile import SimpleUploadedFile
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 from core.models import BankAccount, BankFileImport, BankTransaction
 from core.models.bank_transaction import CREDEM_BANK_ACCOUNT_ID, FINECO_BANK_ACCOUNT_ID
@@ -223,3 +223,50 @@ class BankFileImportSaveTest(FileCleanupTestCase):
 		self.import_fixture('credem_export.csv', BankFileImport.FileType.CREDEM_CSV_EXPORT)
 
 		self.assertEqual(BankTransaction.objects.count(), 4)
+
+	def test_fineco_export_summary(self):
+		"""A Fineco export stores the end of its period as export date and its final balance."""
+		file_import = self.import_fixture(
+			'fineco_export.xlsx', BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT
+		)
+
+		file_import.refresh_from_db()
+		self.assertEqual((file_import.export_date, file_import.balance), (date(2026, 11, 22), Decimal('1000.00')))
+
+	def test_credem_export_summary(self):
+		"""A Credem export stores its balance date as export date and its booked balance."""
+		file_import = self.import_fixture('credem_export.csv', BankFileImport.FileType.CREDEM_CSV_EXPORT)
+
+		file_import.refresh_from_db()
+		self.assertEqual((file_import.export_date, file_import.balance), (date(2026, 10, 31), Decimal('1000.00')))
+
+	def test_fineco_export_negative_balance(self):
+		"""A negative Fineco final balance is stored as negative."""
+		workbook = load_workbook(FIXTURES / 'fineco_export.xlsx')
+		workbook.active['A5'] = 'Saldo Finale: -1.234,56'
+		xlsx_buffer = BytesIO()
+		workbook.save(xlsx_buffer)
+
+		file_import = BankFileImport.objects.create(
+			file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
+			bank_file=SimpleUploadedFile('fineco_export.xlsx', xlsx_buffer.getvalue()),
+		)
+
+		file_import.refresh_from_db()
+		self.assertEqual(file_import.balance, Decimal('-1234.56'))
+
+	def test_credem_export_negative_balance(self):
+		"""A negative Credem booked balance is stored as negative."""
+		content = (
+			(FIXTURES / 'credem_export.csv')
+			.read_bytes()
+			.replace(b'Saldo contabile:;1.000,00', b'Saldo contabile:;-1.234,56')
+		)
+
+		file_import = BankFileImport.objects.create(
+			file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+			bank_file=SimpleUploadedFile('credem_export.csv', content),
+		)
+
+		file_import.refresh_from_db()
+		self.assertEqual(file_import.balance, Decimal('-1234.56'))

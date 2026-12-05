@@ -15,6 +15,14 @@
                 <th>Imported on</th>
                 <td>{{ bank_file_import.import_date | date:"Y-m-d" }}</td>
             </tr>
+            <tr>
+                <th>Exported on</th>
+                <td>{{ bank_file_import.export_date | date:"Y-m-d" | default:"-" }}</td>
+            </tr>
+            <tr>
+                <th>Balance at export</th>
+                <td>{{ bank_file_import.balance | default_if_none:"-" }}</td>
+            </tr>
             {% if time_window_days %}
             <tr>
                 <th>Time window</th>
