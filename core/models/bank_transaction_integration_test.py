@@ -153,6 +153,15 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 		bank_account2 = BankAccount.objects.create(
 			name='Second Bank Account', iban='IT60X0542811101000000654321', personal=True
 		)
+		file_import2 = BankFileImport.objects.bulk_create(
+			[
+				BankFileImport(
+					file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+					bank_file='uploads/export.csv',
+					bank_account=bank_account2,
+				)
+			]
+		)[0]
 
 		# Create transaction in first bank account
 		transaction1 = BankTransaction.objects.create(
@@ -168,15 +177,7 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			description='Transaction Bank 2',
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
-			file_import=BankFileImport.objects.bulk_create(
-				[
-					BankFileImport(
-						file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
-						bank_file='uploads/export.csv',
-						bank_account=bank_account2,
-					)
-				]
-			)[0],
+			file_import=file_import2,
 		)
 
 		result = transaction2.get_potential_duplicate()
@@ -213,7 +214,7 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 			)
 
 	def test_from_fineco_bank_account_xslx_row_with_income_only(self):
-		"""A row with only an income becomes a transaction with that amount, the trimmed description and the Fineco account."""
+		"""A row with only an income becomes a transaction with that amount, and the trimmed description."""
 		row = {
 			'Descrizione_Completa': '  Test Income Transaction  ',
 			'Entrate': 150.75,

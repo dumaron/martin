@@ -15,7 +15,7 @@ class BankTransactionTable(tables.Table):
 	class Meta:
 		model = BankTransaction
 		template_name = 'django_tables2/table.html'
-		fields = ('id', 'description', 'date', 'amount', 'bank_account')
+		fields = ('id', 'description', 'date', 'amount')
 
 
 page = Page(name='bank_transaction_list_page', base_route='models/bank-transaction')
