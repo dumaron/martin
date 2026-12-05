@@ -17,7 +17,7 @@ class MainRenderTest(TestCase):
 		self.client.force_login(User.objects.create_user(username='tester'))
 
 	def url(self, date: str) -> str:
-		return reverse('daily_suggestions_editor_page.main_render', kwargs={'date': date})
+		return reverse('daily_suggestion_detail_page.main_render', kwargs={'date': date})
 
 	def test_shows_saved_suggestion(self):
 		"""Opening a date that has a saved suggestion renders the page with that suggestion's content."""
@@ -70,7 +70,7 @@ class SaveDailySuggestionTest(TestCase):
 		self.client.force_login(User.objects.create_user(username='tester'))
 
 	def url(self, date: str) -> str:
-		return reverse('daily_suggestions_editor_page.actions.save_daily_suggestion', kwargs={'date': date})
+		return reverse('daily_suggestion_detail_page.actions.save_daily_suggestion', kwargs={'date': date})
 
 	def test_creates_suggestion(self):
 		"""Saving content for a date with no suggestion creates it and goes back to the page of that date."""
@@ -79,7 +79,7 @@ class SaveDailySuggestionTest(TestCase):
 		self.assertEqual(DailySuggestion.objects.get(date=date(2099, 1, 15)).content, 'Water the plants')
 		self.assertRedirects(
 			response,
-			reverse('daily_suggestions_editor_page.main_render', kwargs={'date': UPCOMING_DATE}),
+			reverse('daily_suggestion_detail_page.main_render', kwargs={'date': UPCOMING_DATE}),
 			fetch_redirect_response=False,
 		)
 
@@ -112,7 +112,7 @@ class DailySuggestionPdfTest(TestCase):
 		self.client.force_login(User.objects.create_user(username='tester'))
 
 	def url(self, date: str) -> str:
-		return reverse('daily_suggestions_editor_page.actions.daily_suggestion_pdf', kwargs={'date': date})
+		return reverse('daily_suggestion_detail_page.actions.daily_suggestion_pdf', kwargs={'date': date})
 
 	def test_date_without_suggestion(self):
 		"""Downloading the PDF of a date that has no saved suggestion answers 404."""
