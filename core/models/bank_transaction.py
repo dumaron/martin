@@ -17,6 +17,7 @@ MAX_TIME_FROM_TRANSACTION_TO_BOOKING = dt.timedelta(days=60)
 def fix_italian_floating_point(string):
 	return string.replace('.', '').replace(',', '.')
 
+
 # Man... I don't know. I kinda miss the fp-ts world where I could just say something similar to:
 # clean_description = compose(String.split, String.join(' '))
 def clean_description(description: str) -> str:
@@ -31,15 +32,6 @@ def get_part_of_day(time):
 	if 18 <= time.hour < 22:
 		return 'Evening'
 	return 'Night'
-
-
-# I'm not happy with this approach, but it is a good compromise between creating a "proper" DB structure, which is
-# overkill and unnecessarily complex for my needs, and hard-coding too much stuff. Here I inserted into code the IDs of
-# the two bank accounts I have on the database. Given that I use a clone of production DB for local development, and
-# that I don't change bank accounts often, I can rely on these values being stable enough.
-# I hope to discover a more elegant solution with time.
-FINECO_BANK_ACCOUNT_ID = 2
-CREDEM_BANK_ACCOUNT_ID = 3
 
 
 class BankTransaction(models.Model):
@@ -79,7 +71,10 @@ class BankTransaction(models.Model):
 
 	amount = models.DecimalField(max_digits=10, decimal_places=2)
 	matched_ynab_transaction = models.ForeignKey(
-		'YnabTransaction', null=True, blank=True, on_delete=models.CASCADE # TODO question: should I use related names?
+		'YnabTransaction',
+		null=True,
+		blank=True,
+		on_delete=models.CASCADE,  # TODO question: should I use related names?
 	)
 	paired_on = models.DateTimeField(null=True, blank=True)
 	snoozed_on = models.DateTimeField(null=True, blank=True)
@@ -94,9 +89,6 @@ class BankTransaction(models.Model):
 	# I wonder if it could make sense to switch instead to an "alias" data model, where a transaction might have many
 	# descriptions. Mah.
 	duplicate_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)
-
-	# The bank account this transaction is coming from.
-	bank_account = models.ForeignKey('BankAccount', on_delete=models.PROTECT)
 
 	class Meta:
 		constraints = (
@@ -142,7 +134,6 @@ class BankTransaction(models.Model):
 			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
 			booking_date=booking_date,
 			file_import=file_import,
-			bank_account_id=FINECO_BANK_ACCOUNT_ID,
 		)
 
 	@classmethod
@@ -156,7 +147,6 @@ class BankTransaction(models.Model):
 			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
 			booking_date=booking_date,
 			file_import=file_import,
-			bank_account_id=CREDEM_BANK_ACCOUNT_ID,
 		)
 
 	@classmethod
