@@ -202,7 +202,10 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		)
 
 		# Mock the file processing to avoid actual file operations during testing
-		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
+		with (
+			patch.object(BankFileImport, 'get_file_rows', return_value=[]),
+			patch.object(BankFileImport, '_read_fineco_export_summary', return_value=(None, None)),
+		):
 			self.file_import = BankFileImport.objects.create(
 				file_type=BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT, bank_file=mock_file
 			)
