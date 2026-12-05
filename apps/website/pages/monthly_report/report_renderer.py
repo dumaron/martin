@@ -118,7 +118,7 @@ def shared_expenses_account_monthly_report(year, month):
 
 	transactions = list(
 		BankTransaction.objects.filter(
-			bank_account__personal=False,
+			file_import__bank_account__personal=False,
 			matched_ynab_transaction__isnull=False,
 			matched_ynab_transaction__transfer_account_id__isnull=True,
 			amount__lt=0,

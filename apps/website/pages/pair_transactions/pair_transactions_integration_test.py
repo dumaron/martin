@@ -41,7 +41,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		self.duplicate_transaction = BankTransaction.objects.create(
@@ -49,7 +48,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 	def test_requires_login(self):
@@ -176,7 +174,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# First link duplicate to original
@@ -253,7 +250,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		self.duplicate_transaction = BankTransaction.objects.create(
@@ -261,7 +257,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			duplicate_of=self.original_transaction,
 		)
 
@@ -307,7 +302,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Create a potential duplicate with slightly different description but same date/amount
@@ -316,7 +310,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -347,7 +340,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 14),  # Earlier date so it's shown first
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Create a second transaction (potential duplicate with same date and amount)
@@ -356,7 +348,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 14),  # Same date for duplicate detection
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -388,7 +379,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Get the pairing view
@@ -423,7 +413,6 @@ class SnoozeBankTransactionTest(TestCase):
 					)
 				]
 			)[0],
-			bank_account=bank_account,
 		)
 		self.url = reverse('pair_transactions_page.actions.snooze_bank_transaction')
 		self.redirect_to = reverse('pair_transactions_page.main_render', kwargs={'kind': 'personal'})

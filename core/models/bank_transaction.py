@@ -90,9 +90,6 @@ class BankTransaction(models.Model):
 	# descriptions. Mah.
 	duplicate_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)
 
-	# The bank account this transaction is coming from.
-	bank_account = models.ForeignKey('BankAccount', on_delete=models.PROTECT)
-
 	class Meta:
 		constraints = (
 			# I'm not sure this is correct. If I ever move to an "alias" approach where bank transactions are expected to
@@ -137,7 +134,6 @@ class BankTransaction(models.Model):
 			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
 			booking_date=booking_date,
 			file_import=file_import,
-			bank_account_id=file_import.bank_account_id,
 		)
 
 	@classmethod
@@ -151,7 +147,6 @@ class BankTransaction(models.Model):
 			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
 			booking_date=booking_date,
 			file_import=file_import,
-			bank_account_id=file_import.bank_account_id,
 		)
 
 	@classmethod
@@ -175,6 +170,7 @@ class BankTransaction(models.Model):
 		return (
 			BankTransaction.objects.filter(amount=self.amount, date=self.date, paired_on__isnull=False)
 			.exclude(id=self.id)
+			.select_related('file_import__bank_account')
 			.first()
 		)
 

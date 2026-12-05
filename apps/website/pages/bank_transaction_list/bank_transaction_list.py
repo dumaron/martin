@@ -10,7 +10,7 @@ class BankTransactionTable(tables.Table):
 	description = tables.Column(verbose_name='Description')
 	date = tables.DateColumn(verbose_name='Date', format='Y-m-d')
 	amount = tables.Column(verbose_name='Amount')
-	bank_account = tables.Column(verbose_name='Bank Account')
+	bank_account = tables.Column(accessor='file_import__bank_account', verbose_name='Bank Account')
 
 	class Meta:
 		model = BankTransaction
@@ -23,6 +23,8 @@ page = Page(name='bank_transaction_list_page', base_route='models/bank-transacti
 
 @page.main
 def main_render(request):
-	table = BankTransactionTable(BankTransaction.objects.all().order_by('-date'))
+	table = BankTransactionTable(
+		BankTransaction.objects.select_related('file_import__bank_account').order_by('-date')
+	)
 	tables.RequestConfig(request).configure(table)
 	return render(request, 'bank_transaction_list/bank_transaction_list.html', {'table': table})
