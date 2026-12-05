@@ -7,12 +7,11 @@ Possible refactor, discussed on 2026-12-05 while working on `bank-import-export-
 Every per-bank decision about an export is made by checking `BankFileImport.file_type`, and the check is
 repeated in several places:
 
-- the `BankFileImport.bank` property
 - `BankFileImport.get_file_rows`, plus the Fineco-only `_find_fineco_header_row`
 - `BankFileImport._read_fineco_export_summary` / `_read_credem_export_summary`
 - the two lookup dicts in `BankFileImport.save()`, one of which points at
   `BankTransaction.from_fineco_bank_account_xslx_row` / `from_credem_csv_row`
-- `FILE_TYPE_BY_EXTENSION` in `apps/website/pages/bank_export_import/bank_export_import.py`
+- `FILE_TYPE_BY_EXTENSION` and `BANK_ACCOUNT_ID_BY_FILE_TYPE` in `apps/website/pages/bank_export_import/bank_export_import.py`
 
 So each bank's format is spread across two models and the upload page, all keyed by an enum.
 

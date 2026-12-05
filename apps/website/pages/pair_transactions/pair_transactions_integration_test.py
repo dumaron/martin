@@ -32,7 +32,7 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 		# Mock the file processing to avoid actual file operations during testing
 		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
 			self.file_import = BankFileImport.objects.create(
-				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file
+				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file, bank_account=self.bank_account
 			)
 
 		# Create test transactions
@@ -243,7 +243,7 @@ class PairingViewTest(FileCleanupTestCase):
 		# Mock the file processing to avoid actual file operations during testing
 		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
 			self.file_import = BankFileImport.objects.create(
-				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file
+				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file, bank_account=self.bank_account
 			)
 
 	def create_original_and_duplicate_transactions(self) -> None:
@@ -407,16 +407,23 @@ class PairingViewTest(FileCleanupTestCase):
 class SnoozeBankTransactionTest(TestCase):
 	def setUp(self):
 		self.client.force_login(User.objects.create_user(username='tester'))
+		bank_account = BankAccount.objects.create(
+			name='Personal', iban='IT60X0542811101000000123456', personal=True
+		)
 		self.bank_transaction = BankTransaction.objects.create(
 			description='Ricarica carta di debito',
 			amount=Decimal('-50.00'),
 			booking_date=date(2026, 11, 2),
 			file_import=BankFileImport.objects.bulk_create(
-				[BankFileImport(file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file='uploads/export.csv')]
+				[
+					BankFileImport(
+						file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+						bank_file='uploads/export.csv',
+						bank_account=bank_account,
+					)
+				]
 			)[0],
-			bank_account=BankAccount.objects.create(
-				name='Personal', iban='IT60X0542811101000000123456', personal=True
-			),
+			bank_account=bank_account,
 		)
 		self.url = reverse('pair_transactions_page.actions.snooze_bank_transaction')
 		self.redirect_to = reverse('pair_transactions_page.main_render', kwargs={'kind': 'personal'})
