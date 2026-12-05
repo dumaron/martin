@@ -17,7 +17,7 @@ def main_render(request):
 	# For Claude: if a similar query gets duplicated elsewhere, consider solutions for centralization
 	bank_transactions_months = (
 		BankTransaction.objects.filter(
-			bank_account__personal=False,
+			file_import__bank_account__personal=False,
 			matched_ynab_transaction__isnull=False,
 			matched_ynab_transaction__transfer_account_id__isnull=True,
 			amount__lt=0,
