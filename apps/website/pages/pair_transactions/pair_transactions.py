@@ -122,7 +122,7 @@ def pair_transactions_page(request, kind):
 
 	first_unpaired_bank_transaction = (
 		BankTransaction.objects.filter(
-			snoozed_on=None, paired_on=None, duplicate_of=None, bank_account__personal=personal
+			snoozed_on=None, paired_on=None, duplicate_of=None, file_import__bank_account__personal=personal
 		)
 		# ↓ sort by ID technically not needed, but AI convinced me it's useful to avoid undeterministic behaviors during tests
 		.order_by('date', 'id')

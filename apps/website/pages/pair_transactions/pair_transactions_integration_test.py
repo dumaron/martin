@@ -41,7 +41,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		self.duplicate_transaction = BankTransaction.objects.create(
@@ -49,7 +48,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 	def test_requires_login(self):
@@ -176,7 +174,6 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# First link duplicate to original
@@ -253,7 +250,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		self.duplicate_transaction = BankTransaction.objects.create(
@@ -261,7 +257,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			duplicate_of=self.original_transaction,
 		)
 
@@ -307,7 +302,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Create a potential duplicate with slightly different description but same date/amount
@@ -316,7 +310,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -347,7 +340,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 14),  # Earlier date so it's shown first
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Create a second transaction (potential duplicate with same date and amount)
@@ -356,7 +348,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 14),  # Same date for duplicate detection
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -388,7 +379,6 @@ class PairingViewTest(FileCleanupTestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		# Get the pairing view
@@ -407,9 +397,6 @@ class PairingViewTest(FileCleanupTestCase):
 class SnoozeBankTransactionTest(TestCase):
 	def setUp(self):
 		self.client.force_login(User.objects.create_user(username='tester'))
-		bank_account = BankAccount.objects.create(
-			name='Personal', iban='IT60X0542811101000000123456', personal=True
-		)
 		self.bank_transaction = BankTransaction.objects.create(
 			description='Ricarica carta di debito',
 			amount=Decimal('-50.00'),
@@ -419,11 +406,12 @@ class SnoozeBankTransactionTest(TestCase):
 					BankFileImport(
 						file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
 						bank_file='uploads/export.csv',
-						bank_account=bank_account,
+						bank_account=BankAccount.objects.create(
+							name='Personal', iban='IT60X0542811101000000123456', personal=True
+						),
 					)
 				]
 			)[0],
-			bank_account=bank_account,
 		)
 		self.url = reverse('pair_transactions_page.actions.snooze_bank_transaction')
 		self.redirect_to = reverse('pair_transactions_page.main_render', kwargs={'kind': 'personal'})
@@ -461,3 +449,45 @@ class SnoozeBankTransactionTest(TestCase):
 		self.bank_transaction.refresh_from_db()
 		self.assertEqual(response.status_code, 404)
 		self.assertIsNone(self.bank_transaction.snoozed_on)
+
+
+class PairingKindTest(TestCase):
+	def setUp(self):
+		self.client.force_login(User.objects.create_user(username='tester'))
+
+	def create_transaction_on_account(self, personal: bool) -> BankTransaction:
+		bank_account = BankAccount.objects.create(
+			name='Personal' if personal else 'Shared', iban='IT60X0542811101000000123456', personal=personal
+		)
+		file_import = BankFileImport.objects.bulk_create(
+			[
+				BankFileImport(
+					file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+					bank_file='uploads/export.csv',
+					bank_account=bank_account,
+				)
+			]
+		)[0]
+		return BankTransaction.objects.create(
+			description='Pagamento POS',
+			amount=Decimal('-12.00'),
+			booking_date=date(2026, 11, 2),
+			file_import=file_import,
+		)
+
+	def get_pairing_page(self, kind: str):
+		return self.client.get(reverse('pair_transactions_page.main_render', kwargs={'kind': kind}))
+
+	def test_personal_account_transaction(self):
+		"""A transaction imported into a personal account is paired on the personal page, and not on the shared one."""
+		bank_transaction = self.create_transaction_on_account(personal=True)
+
+		self.assertEqual(self.get_pairing_page('personal').context['bank_transaction'], bank_transaction)
+		self.assertTemplateUsed(self.get_pairing_page('shared'), 'pair_transactions/pairing_empty.html')
+
+	def test_shared_account_transaction(self):
+		"""A transaction imported into a shared account is paired on the shared page, and not on the personal one."""
+		bank_transaction = self.create_transaction_on_account(personal=False)
+
+		self.assertEqual(self.get_pairing_page('shared').context['bank_transaction'], bank_transaction)
+		self.assertTemplateUsed(self.get_pairing_page('personal'), 'pair_transactions/pairing_empty.html')

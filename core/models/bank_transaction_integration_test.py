@@ -36,7 +36,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		result = transaction.get_potential_duplicate()
@@ -51,7 +50,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -61,7 +59,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		result = transaction2.get_potential_duplicate()
@@ -77,7 +74,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -87,7 +83,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 16),  # Different date
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		result = transaction2.get_potential_duplicate()
@@ -103,7 +98,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -113,7 +107,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('200.75'),  # Different amount
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		result = transaction2.get_potential_duplicate()
@@ -129,7 +122,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -139,7 +131,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -149,7 +140,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 		)
 
 		result = transaction3.get_potential_duplicate()
@@ -163,6 +153,15 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 		bank_account2 = BankAccount.objects.create(
 			name='Second Bank Account', iban='IT60X0542811101000000654321', personal=True
 		)
+		file_import2 = BankFileImport.objects.bulk_create(
+			[
+				BankFileImport(
+					file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+					bank_file='uploads/export.csv',
+					bank_account=bank_account2,
+				)
+			]
+		)[0]
 
 		# Create transaction in first bank account
 		transaction1 = BankTransaction.objects.create(
@@ -170,7 +169,6 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			bank_account=self.bank_account,
 			paired_on=timezone.now(),
 		)
 
@@ -179,8 +177,7 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			description='Transaction Bank 2',
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
-			file_import=self.file_import,
-			bank_account=bank_account2,
+			file_import=file_import2,
 		)
 
 		result = transaction2.get_potential_duplicate()
@@ -217,7 +214,7 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 			)
 
 	def test_from_fineco_bank_account_xslx_row_with_income_only(self):
-		"""A row with only an income becomes a transaction with that amount, the trimmed description and the Fineco account."""
+		"""A row with only an income becomes a transaction with that amount, and the trimmed description."""
 		row = {
 			'Descrizione_Completa': '  Test Income Transaction  ',
 			'Entrate': 150.75,
@@ -231,7 +228,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, 150.75)
 		self.assertEqual(transaction.booking_date, date(2024, 3, 15))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_with_expense_only(self):
 		"""A row with only an expense becomes a transaction with that negative amount."""
@@ -248,7 +244,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, -85.30)
 		self.assertEqual(transaction.booking_date, date(2024, 3, 20))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_with_both_values(self):
 		"""A row with both an income and an expense gets their sum as amount."""
@@ -265,7 +260,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, 75.0)  # 100.0 + (-25.0)
 		self.assertEqual(transaction.booking_date, date(2024, 3, 25))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_with_zero_values(self):
 		"""A row with zero income and zero expense gets a zero amount."""
@@ -282,7 +276,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, 0.0)
 		self.assertEqual(transaction.booking_date, date(2024, 3, 30))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_with_none_values(self):
 		"""A row with empty income and expense cells gets a zero amount."""
@@ -299,7 +292,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, 0.0)  # None or 0 + None or 0 = 0.0
 		self.assertEqual(transaction.booking_date, date(2024, 4, 1))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_with_mixed_none_and_value(self):
 		"""A row with an income and an empty expense cell gets the income as amount."""
@@ -316,7 +308,6 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertEqual(transaction.amount, 250.0)  # 250.0 + 0
 		self.assertEqual(transaction.booking_date, date(2024, 4, 5))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
 
 	def test_from_fineco_bank_account_xslx_row_strips_whitespace_from_description(self):
 		"""Leading, trailing and repeated whitespace in the description is reduced to single spaces."""
@@ -346,4 +337,3 @@ class BankTransactionFromFinecoXslxRowTest(TestCase):
 		self.assertAlmostEqual(transaction.amount, 77.667, places=3)  # 123.456 + (-45.789)
 		self.assertEqual(transaction.booking_date, date(2024, 4, 15))
 		self.assertEqual(transaction.file_import, self.file_import)
-		self.assertEqual(transaction.bank_account_id, self.bank_account.id)
