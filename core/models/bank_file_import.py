@@ -30,8 +30,14 @@ class BankFileImport(models.Model):
 	id = models.AutoField(primary_key=True)
 	file_type = models.CharField(max_length=255, choices=FileType)
 	bank_file = models.FileField(upload_to='uploads/')
+
+	# The day this file has been imported into Martin
 	import_date = models.DateTimeField(auto_now_add=True)
+
+	# The day this file has been exported from the bank. Ideally the same it has been imported here - at least in prod
 	export_date = models.DateField(null=True, blank=True)
+
+	# The balance of the bank account at the time of import
 	balance = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
 
 	class Meta:
