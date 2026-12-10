@@ -14,10 +14,6 @@ TIME_HH_MM = re.compile(r'(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?![\d:])')
 MAX_TIME_FROM_TRANSACTION_TO_BOOKING = dt.timedelta(days=60)
 
 
-def fix_italian_floating_point(string):
-	return string.replace('.', '').replace(',', '.')
-
-
 # Man... I don't know. I kinda miss the fp-ts world where I could just say something similar to:
 # clean_description = compose(String.split, String.join(' '))
 def clean_description(description: str) -> str:
@@ -121,32 +117,6 @@ class BankTransaction(models.Model):
 			lmap(to_date),
 			lfilter(is_plausible),
 			first_or_none,
-		)
-
-	@classmethod
-	def from_fineco_bank_account_xslx_row(cls, row, file_import):
-		description = clean_description(row['Descrizione_Completa'])
-		booking_date = row['Data_Operazione'].date()
-
-		return cls(
-			description=description,
-			amount=float(row['Entrate'] or 0) + float(row['Uscite'] or 0),
-			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
-			booking_date=booking_date,
-			file_import=file_import,
-		)
-
-	@classmethod
-	def from_credem_csv_row(cls, row, file_import):
-		description = clean_description(row['Descrizione:'])
-		booking_date = datetime.strptime(row['Data contabile'], '%d/%m/%Y').date()
-
-		return cls(
-			description=description,
-			amount=float(fix_italian_floating_point(row['Importo']) or 0),
-			transaction_date=cls.find_transaction_date_in_description(description, booking_date),
-			booking_date=booking_date,
-			file_import=file_import,
 		)
 
 	@classmethod

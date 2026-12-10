@@ -7,11 +7,9 @@ from django.shortcuts import redirect, render
 
 from apps.website.pages.page import Page
 from core.models import BankFileImport
+from core.models.bank_file_import import BANK_EXPORTS
 
-FILE_TYPE_BY_EXTENSION = {
-	'.xlsx': BankFileImport.FileType.FINECO_BANK_ACCOUNT_XLSX_EXPORT,
-	'.csv': BankFileImport.FileType.CREDEM_CSV_EXPORT,
-}
+FILE_TYPE_BY_EXTENSION = {export.file_extension: file_type for file_type, export in BANK_EXPORTS.items()}
 
 # I'm not happy with this approach, but it is a good compromise between creating a "proper" DB structure, which is
 # overkill and unnecessarily complex for my needs, and hard-coding too much stuff. Here I inserted into code the IDs of
@@ -42,7 +40,10 @@ class BankFileImportForm(forms.Form):
 		bank_file = self.cleaned_data['bank_file']
 
 		if detect_file_type(bank_file) is None:
-			raise forms.ValidationError('Unsupported file extension. Upload a Fineco .xlsx or a Credem .csv export.')
+			supported_exports = ' or a '.join(
+				map(lambda export: f'{export.bank_name} {export.file_extension}', BANK_EXPORTS.values())
+			)
+			raise forms.ValidationError(f'Unsupported file extension. Upload a {supported_exports} export.')
 
 		return bank_file
 
