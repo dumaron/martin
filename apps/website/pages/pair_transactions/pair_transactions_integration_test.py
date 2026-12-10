@@ -8,6 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from core.bank_exports import CredemCsvExport
 from core.models import BankAccount, BankFileImport, BankTransaction
 from core.tests.base import FileCleanupTestCase
 
@@ -30,7 +31,7 @@ class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
 		mock_file = SimpleUploadedFile('test_import.csv', test_csv_content.encode('utf-8'), content_type='text/csv')
 
 		# Mock the file processing to avoid actual file operations during testing
-		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
+		with patch.object(CredemCsvExport, 'read_rows', return_value=[]):
 			self.file_import = BankFileImport.objects.create(
 				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file, bank_account=self.bank_account
 			)
@@ -238,7 +239,7 @@ class PairingViewTest(FileCleanupTestCase):
 		mock_file = SimpleUploadedFile('test_import.csv', test_csv_content.encode('utf-8'), content_type='text/csv')
 
 		# Mock the file processing to avoid actual file operations during testing
-		with patch.object(BankFileImport, 'get_file_rows', return_value=[]):
+		with patch.object(CredemCsvExport, 'read_rows', return_value=[]):
 			self.file_import = BankFileImport.objects.create(
 				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file, bank_account=self.bank_account
 			)
