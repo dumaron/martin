@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "2d133dfadadab3682143592d04be9c4806d39d220054185f281b4959fbed0b3b"
+            "sha256": "d3ca9e8888b0ba822144884bdafca5c0cd46b1be24e89f4d74c6cf9a2338ec08"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -777,6 +777,14 @@
             "markers": "python_version >= '3.10'",
             "version": "==3.10.9"
         },
+        "narwhals": {
+            "hashes": [
+                "sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6",
+                "sha256:f41ade477d3e252841b2dc89b6085933f598560859fc32413f8b0dab636a8aec"
+            ],
+            "markers": "python_version >= '3.11'",
+            "version": "==2.31.0"
+        },
         "numpy": {
             "hashes": [
                 "sha256:001fbb8e08d942dd57599e781f2472269ee7f2755fae407b4f67b2f0b17da3f1",
@@ -874,11 +882,11 @@
         },
         "packaging": {
             "hashes": [
-                "sha256:5fc45236b9446107ff2415ce77c807cee2862cb6fac22b8a73826d0693b0980e",
-                "sha256:ff452ff5a3e828ce110190feff1178bb1f2ea2281fa2075aadb987c2fb221661"
+                "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+                "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
             ],
-            "markers": "python_version >= '3.8'",
-            "version": "==26.2"
+            "markers": "python_version >= '3.10'",
+            "version": "==26.4"
         },
         "pillow": {
             "hashes": [
@@ -976,6 +984,15 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==12.2.0"
+        },
+        "plotly": {
+            "hashes": [
+                "sha256:c4aad38b8c3d65e4a5e7dd308b084143b9025c2cc9d5317fc1f1d30958db87d3",
+                "sha256:f708871c3a9349a68791ff943a5781b1ec04de7769ea69068adcd9202e57653a"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.8'",
+            "version": "==6.0.0"
         },
         "pydantic": {
             "hashes": [
