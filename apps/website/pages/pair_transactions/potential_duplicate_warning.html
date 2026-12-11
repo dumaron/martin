@@ -20,6 +20,10 @@
             <th>Bank</th>
             <td>{{ potential_duplicate.file_import.bank_account }}</td>
         </tr>
+        <tr>
+            <th>Paired on</th>
+            <td>{{ potential_duplicate.paired_on|date:"Y-m-d"|default:"Not paired" }}</td>
+        </tr>
         {% if potential_duplicate.matched_ynab_transaction %}
         <tr>
             <th>Matched memo</th>

@@ -108,9 +108,9 @@
         </form>
     </div>
     <div id="suggestions">
-    {% if potential_duplicate %}
-        {% include "pair_transactions/potential_duplicate_warning.html" with potential_duplicate=potential_duplicate target_bank_transaction=bank_transaction%}
-    {% endif %}
+    {% for potential_duplicate, potential_duplicate_highlighted in potential_duplicates %}
+        {% include "pair_transactions/potential_duplicate_warning.html" with potential_duplicate=potential_duplicate potential_duplicate_highlighted=potential_duplicate_highlighted target_bank_transaction=bank_transaction %}
+    {% endfor %}
 
     {% with description_hints=bank_transaction.get_description_hints %}
         {% if description_hints %}

@@ -1,7 +1,7 @@
-from toolz import concat, curry, pipe, pluck, unique
+from toolz import concat, curry, juxt, pipe, pluck, unique
 from toolz.curried import sorted
 
-# `pipe`, `pluck`, `sorted`, `concat` and `unique` are re-exported as-is: toolz's versions already do exactly
+# `pipe`, `pluck`, `sorted`, `concat`, `unique` and `juxt` are re-exported as-is: toolz's versions already do exactly
 # what we want, and keeping them here means callers get the whole fp toolbox from a single import instead of
 # reaching into toolz.
 __all__ = [
@@ -10,6 +10,7 @@ __all__ = [
 	'sorted',
 	'concat',
 	'unique',
+	'juxt',
 	'lmap',
 	'lfilter',
 	'lunique',
