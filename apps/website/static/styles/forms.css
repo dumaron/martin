@@ -154,37 +154,57 @@ table.form textarea {
 }
 
 form.filter-panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: .7rem 1.6rem;
-    padding: .8rem 1rem;
+    display: grid;
+    grid-template-columns: max-content auto;
+    align-items: baseline;
+    gap: .15rem .8rem;
+    width: fit-content;
+    padding: .6rem .8rem;
     background-color: var(--color-background-panel);
     border: 1px solid var(--color-border-muted);
 }
 
-form.filter-panel > .filter-field {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
+form.filter-panel > label {
+    font-size: 13px;
+    font-weight: bold;
 }
 
-form.filter-panel > .filter-actions::before {
-    content: '\00a0';
+form.filter-panel > .filter-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+}
+
+form.filter-panel > .filter-control > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+}
+
+form.filter-panel > .filter-control > div label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+}
+
+form.filter-panel > .filter-control > .errorlist {
+    flex-basis: 100%;
+    contain: inline-size;
+}
+
+form.filter-panel > .filter-actions {
+    grid-column: 2;
+    justify-self: end;
+}
+
+form.filter-panel > .filter-actions > button {
+    margin: 0;
 }
 
 form.filter-panel > .errorlist {
-    flex-basis: 100%;
-}
-
-form.filter-panel legend {
-    padding: 0;
-    margin-bottom: 4px;
+    grid-column: 1 / -1;
 }
 
 form.filter-panel .filter-checkbox {

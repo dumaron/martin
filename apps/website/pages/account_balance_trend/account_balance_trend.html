@@ -6,6 +6,29 @@
     <h1>Account balance trend</h1>
 
     <div class="page-intro">
+        <form method="get" action="{% url 'account_balance_trend_page.main_render' %}" class="filter-panel">
+            {{ form.grouping.label_tag }}
+            <div class="filter-control">{{ form.grouping }}</div>
+            {{ form.account_kind.label_tag }}
+            <div class="filter-control">{{ form.account_kind }}</div>
+            {{ form.start_date.label_tag }}
+            <div class="filter-control">
+                {{ form.start_date }}
+                <label class="filter-checkbox">{{ form.from_beginning }} {{ form.from_beginning.label }}</label>
+                {{ form.start_date.errors }}
+            </div>
+            {{ form.end_date.label_tag }}
+            <div class="filter-control">
+                {{ form.end_date }}
+                <label class="filter-checkbox">{{ form.until_today }} {{ form.until_today.label }}</label>
+                {{ form.end_date.errors }}
+            </div>
+            <div class="filter-control filter-actions">
+                <button type="submit">Show</button>
+            </div>
+            {{ form.non_field_errors }}
+        </form>
+
         <p>
             Balance at the end of each day, week or month of all the accounts together, as one pot: money moved between
             them is neither earned nor spent. Balances read from bank exports are trusted over transactions, and marked
@@ -14,33 +37,6 @@
             exported with a balance is considered closed once its balance is moved to another one: the line is dotted
             until then.
         </p>
-
-        <form method="get" action="{% url 'account_balance_trend_page.main_render' %}" class="filter-panel">
-            <div class="filter-field">
-                {{ form.grouping.label_tag }}
-                {{ form.grouping }}
-            </div>
-            <div class="filter-field">
-                {{ form.account_kind.label_tag }}
-                {{ form.account_kind }}
-            </div>
-            <fieldset class="filter-field">
-                <legend>From:</legend>
-                {{ form.start_date }}
-                <label class="filter-checkbox">{{ form.from_beginning }} {{ form.from_beginning.label }}</label>
-                {{ form.start_date.errors }}
-            </fieldset>
-            <fieldset class="filter-field">
-                <legend>To:</legend>
-                {{ form.end_date }}
-                <label class="filter-checkbox">{{ form.until_today }} {{ form.until_today.label }}</label>
-                {{ form.end_date.errors }}
-            </fieldset>
-            <div class="filter-field filter-actions">
-                <button type="submit">Show</button>
-            </div>
-            {{ form.non_field_errors }}
-        </form>
     </div>
 
     <script>
@@ -54,7 +50,13 @@
 
     {% if chart %}
         <script src="{% static 'plotly-3.0.0.min.js' %}"></script>
-        {{ chart }}
+        <div class="chart-frame">{{ chart }}</div>
+        <script>
+            document.querySelectorAll('.chart-frame').forEach(function (frame) {
+                const chart = frame.querySelector('.plotly-graph-div')
+                new ResizeObserver(function () { Plotly.Plots.resize(chart) }).observe(frame)
+            })
+        </script>
     {% elif form.is_valid %}
         <p>No bank export carries a balance for these accounts yet: import one to see the trend.</p>
     {% endif %}

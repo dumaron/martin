@@ -23,17 +23,19 @@ FIGURE = LIGHT_FIGURE
 
 
 class BalanceTrendForm(forms.Form):
-	grouping = forms.ChoiceField(choices=GROUPINGS, label='Group by')
-	account_kind = forms.ChoiceField(choices=ACCOUNT_KINDS, label='Bank account')
+	grouping = forms.ChoiceField(choices=GROUPINGS, label='Group by', widget=forms.RadioSelect)
+	account_kind = forms.ChoiceField(choices=ACCOUNT_KINDS, label='Bank account', widget=forms.RadioSelect)
 	start_date = forms.DateField(
-		required=False, widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+		required=False, label='From', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
 	)
 	from_beginning = forms.BooleanField(
 		required=False,
 		label='from the beginning',
 		widget=forms.CheckboxInput(attrs={'data-disables': 'start_date'}),
 	)
-	end_date = forms.DateField(required=False, widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+	end_date = forms.DateField(
+		required=False, label='To', widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+	)
 	until_today = forms.BooleanField(
 		required=False,
 		label='today',
