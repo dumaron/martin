@@ -1,6 +1,7 @@
 import datetime as dt
 import re
 from datetime import datetime
+from decimal import Decimal
 from io import StringIO
 
 from django.db import models
@@ -87,14 +88,6 @@ class BankTransaction(models.Model):
 	duplicate_of = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)
 
 	class Meta:
-		constraints = (
-			# I'm not sure this is correct. If I ever move to an "alias" approach where bank transactions are expected to
-			# have different descriptions over time, then is there any need for this constraint? How am I supposed to avoid
-			# duplicating transactions that have already been imported?
-			models.UniqueConstraint(
-				'description', 'date', 'amount', name='bank-transaction-uniqueness-description-date-amount'
-			),
-		)
 		db_table = 'bank_transactions'
 
 	@staticmethod
@@ -131,17 +124,24 @@ class BankTransaction(models.Model):
 			.order_by('-date', '-id')
 		)
 
-	def get_potential_duplicate(self):
+	def get_import_key(self) -> tuple[str, dt.date, Decimal]:
 		"""
-		Find potential duplicate bank transactions: already paired ones with the same amount and date.
+		Internal method that returns a (description, booking date, amount) tuple. Useful for checking overlaps within
+		bank imports.
+		"""
+		return self.description, self.booking_date, Decimal(str(self.amount))
+
+	def get_potential_duplicates(self):
+		"""
+		Find potential duplicate bank transactions: the ones with the same amount and date, paired or not.
 		Bank exports are unreliable: many times they change description text for the same transaction between two exports,
 		making matching unstable.
 		"""
-		return (
-			BankTransaction.objects.filter(amount=self.amount, date=self.date, paired_on__isnull=False)
+		return list(
+			BankTransaction.objects.filter(amount=self.amount, date=self.date)
 			.exclude(id=self.id)
-			.select_related('file_import__bank_account')
-			.first()
+			.select_related('file_import__bank_account', 'matched_ynab_transaction')
+			.order_by('id')
 		)
 
 	def get_operation_time_with_description(self) -> dt.time | None:

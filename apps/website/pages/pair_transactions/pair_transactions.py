@@ -152,13 +152,13 @@ def pair_transactions_page(request, kind):
 
 	best_matches = sort_by_pairing_distance(first_unpaired_bank_transaction, candidate_ynab_transactions)
 
-	potential_duplicate = first_unpaired_bank_transaction.get_potential_duplicate()
-	potential_duplicate_highlighted = None
-
-	if potential_duplicate:
-		potential_duplicate_highlighted = highlight_text_differences(
-			first_unpaired_bank_transaction.description, potential_duplicate.description
-		)
+	potential_duplicates = lmap(
+		lambda potential_duplicate: (
+			potential_duplicate,
+			highlight_text_differences(first_unpaired_bank_transaction.description, potential_duplicate.description),
+		),
+		first_unpaired_bank_transaction.get_potential_duplicates(),
+	)
 
 	return render(
 		request,
@@ -170,8 +170,7 @@ def pair_transactions_page(request, kind):
 			'transaction_creation_form': YnabTransactionCreationForm(
 				budget_id=budget_id, initial={'bank_transaction_id': first_unpaired_bank_transaction.id}
 			),
-			'potential_duplicate': potential_duplicate,
-			'potential_duplicate_highlighted': potential_duplicate_highlighted,
+			'potential_duplicates': potential_duplicates,
 		},
 	)
 

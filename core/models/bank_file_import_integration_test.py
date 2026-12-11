@@ -11,6 +11,7 @@ from core.models import BankAccount, BankFileImport, BankTransaction
 from core.tests.base import FileCleanupTestCase
 
 FIXTURES = Path(__file__).parent / 'bank_file_import_fixtures'
+MORTGAGE_ROW = b'27/10/2026;27/10/2026;-744,50;-744,50;EUR;AUT;-;15;PDMUP;RATA MUTUO;-\n'
 
 
 class BankFileImportSaveTest(FileCleanupTestCase):
@@ -24,6 +25,13 @@ class BankFileImportSaveTest(FileCleanupTestCase):
 			return BankFileImport.objects.create(
 				file_type=file_type, bank_file=File(fixture, name=file_name), bank_account=self.bank_account
 			)
+
+	def import_credem_content(self, content, bank_account=None):
+		return BankFileImport.objects.create(
+			file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT,
+			bank_file=SimpleUploadedFile('credem_export.csv', content),
+			bank_account=bank_account or self.bank_account,
+		)
 
 	def test_fineco_export(self):
 		"""A Fineco export stores its Data_Operazione as booking date and the date in the description as transaction date, skipping the rows not yet booked."""
@@ -80,6 +88,47 @@ class BankFileImportSaveTest(FileCleanupTestCase):
 		self.import_fixture('credem_export.csv', BankFileImport.FileType.CREDEM_CSV_EXPORT)
 
 		self.assertEqual(BankTransaction.objects.count(), 4)
+
+	def test_identical_rows_in_one_export(self):
+		"""Two identical rows of the same export are both stored, and importing that export again adds neither."""
+		content = (FIXTURES / 'credem_export.csv').read_bytes().replace(MORTGAGE_ROW, MORTGAGE_ROW * 2)
+
+		self.import_credem_content(content)
+		self.assertEqual(BankTransaction.objects.filter(description='RATA MUTUO').count(), 2)
+
+		self.import_credem_content(content)
+		self.assertEqual(BankTransaction.objects.filter(description='RATA MUTUO').count(), 2)
+		self.assertEqual(BankTransaction.objects.count(), 5)
+
+	def test_identical_rows_after_one_already_imported(self):
+		"""A row already imported by a previous export skips every identical row of the next one, as a booked day is complete."""
+		content = (FIXTURES / 'credem_export.csv').read_bytes()
+
+		self.import_credem_content(content)
+		self.import_credem_content(content.replace(MORTGAGE_ROW, MORTGAGE_ROW * 2))
+
+		self.assertEqual(BankTransaction.objects.filter(description='RATA MUTUO').count(), 1)
+
+	def test_same_export_in_another_bank_account(self):
+		"""Transactions already imported for one bank account are still imported for another one."""
+		other_bank_account = BankAccount.objects.create(
+			name='Shared', iban='IT00X0000000000000000000003', personal=False
+		)
+		content = (FIXTURES / 'credem_export.csv').read_bytes()
+
+		self.import_credem_content(content)
+		self.import_credem_content(content, other_bank_account)
+
+		self.assertEqual(BankTransaction.objects.filter(file_import__bank_account=other_bank_account).count(), 4)
+
+	def test_export_without_transactions(self):
+		"""An export with no transaction imports nothing."""
+		content = (FIXTURES / 'credem_export.csv').read_bytes()
+		heading_and_columns = b''.join(content.splitlines(keepends=True)[:12])
+
+		self.import_credem_content(heading_and_columns)
+
+		self.assertEqual(BankTransaction.objects.count(), 0)
 
 	def test_fineco_export_summary(self):
 		"""A Fineco export stores the end of its period as export date and its final balance."""

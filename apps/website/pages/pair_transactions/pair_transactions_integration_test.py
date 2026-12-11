@@ -11,6 +11,7 @@ from django.utils import timezone
 from core.bank_exports import CredemCsvExport
 from core.models import BankAccount, BankFileImport, BankTransaction
 from core.tests.base import FileCleanupTestCase
+from core.utils.fp import lmap
 
 
 class LinkDuplicateBankTransactionViewTest(FileCleanupTestCase):
@@ -321,14 +322,11 @@ class PairingViewTest(FileCleanupTestCase):
 		# Should return 200 OK
 		self.assertEqual(response.status_code, 200)
 
-		# Should have potential_duplicate in context
-		self.assertIsNotNone(response.context['potential_duplicate'])
-
-		# Should have potential_duplicate_highlighted in context
-		self.assertIsNotNone(response.context['potential_duplicate_highlighted'])
+		# Should have one potential duplicate in context, with its highlighted description
+		self.assertEqual(len(response.context['potential_duplicates']), 1)
 
 		# The highlighted content should contain HTML spans for differences
-		highlighted_content = response.context['potential_duplicate_highlighted']
+		_, highlighted_content = response.context['potential_duplicates'][0]
 		self.assertIn('<span style=', highlighted_content)
 		self.assertIn('background-color: #ffcccc', highlighted_content)
 
@@ -367,9 +365,10 @@ class PairingViewTest(FileCleanupTestCase):
 		)  # Highlighting spans should be present
 
 		# Check that the potential duplicate data is passed to the template
-		self.assertIsNotNone(response.context['potential_duplicate'])
 		# The current transaction should find the duplicate transaction
-		self.assertEqual(response.context['potential_duplicate'], duplicate_transaction)
+		self.assertEqual(
+			lmap(lambda pair: pair[0], response.context['potential_duplicates']), [duplicate_transaction]
+		)
 
 	def test_pairing_view_does_not_display_potential_duplicate_widget_when_no_duplicate(self):
 		"""Test that pairing view does not display potential duplicate widget when no duplicate exists."""
@@ -391,8 +390,8 @@ class PairingViewTest(FileCleanupTestCase):
 		# Check that the potential duplicate warning is NOT present in the HTML
 		self.assertNotContains(response, 'Potential duplicate detected')
 
-		# Check that potential_duplicate is None in the context
-		self.assertIsNone(response.context['potential_duplicate'])
+		# Check that there is no potential duplicate in the context
+		self.assertEqual(response.context['potential_duplicates'], [])
 
 
 class SnoozeBankTransactionTest(TestCase):

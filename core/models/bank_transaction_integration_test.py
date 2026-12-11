@@ -10,8 +10,8 @@ from core.bank_exports import CredemCsvExport
 from core.models import BankAccount, BankFileImport, BankTransaction
 
 
-class BankTransactionGetPotentialDuplicateTest(TestCase):
-	"""Test the get_potential_duplicate method of BankTransaction model."""
+class BankTransactionGetPotentialDuplicatesTest(TestCase):
+	"""Test the get_potential_duplicates method of BankTransaction model."""
 
 	def setUp(self):
 		"""Set up test data."""
@@ -30,8 +30,8 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 				file_type=BankFileImport.FileType.CREDEM_CSV_EXPORT, bank_file=mock_file, bank_account=self.bank_account
 			)
 
-	def test_get_potential_duplicate_returns_none_when_no_duplicates(self):
-		"""Test that get_potential_duplicate returns None when no duplicates exist."""
+	def test_get_potential_duplicates_returns_nothing_when_no_duplicates(self):
+		"""Test that get_potential_duplicates returns an empty list when no duplicates exist."""
 		transaction = BankTransaction.objects.create(
 			description='Test Transaction',
 			booking_date=date(2024, 1, 15),
@@ -39,12 +39,12 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=self.file_import,
 		)
 
-		result = transaction.get_potential_duplicate()
+		result = transaction.get_potential_duplicates()
 
-		self.assertIsNone(result)
+		self.assertEqual(result, [])
 
-	def test_get_potential_duplicate_returns_transaction_when_exact_match_exists(self):
-		"""Test that get_potential_duplicate returns a transaction when exact match exists (same amount, date, different description)."""
+	def test_get_potential_duplicates_returns_transaction_when_exact_match_exists(self):
+		"""Test that get_potential_duplicates returns a transaction when exact match exists (same amount, date, different description)."""
 		# Create first transaction
 		transaction1 = BankTransaction.objects.create(
 			description='Original Transaction',
@@ -62,13 +62,13 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=self.file_import,
 		)
 
-		result = transaction2.get_potential_duplicate()
+		result = transaction2.get_potential_duplicates()
 
 		# Should return the first transaction as potential duplicate
-		self.assertEqual(result, transaction1)
+		self.assertEqual(result, [transaction1])
 
-	def test_get_potential_duplicate_returns_none_when_only_amount_matches(self):
-		"""Test that get_potential_duplicate returns None when only amount matches but date differs."""
+	def test_get_potential_duplicates_returns_nothing_when_only_amount_matches(self):
+		"""Test that get_potential_duplicates returns an empty list when only amount matches but date differs."""
 		# Create first transaction
 		BankTransaction.objects.create(
 			description='Original Transaction',
@@ -86,13 +86,13 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=self.file_import,
 		)
 
-		result = transaction2.get_potential_duplicate()
+		result = transaction2.get_potential_duplicates()
 
-		# Should return None since date differs
-		self.assertIsNone(result)
+		# Should return nothing since date differs
+		self.assertEqual(result, [])
 
-	def test_get_potential_duplicate_returns_none_when_only_date_matches(self):
-		"""Test that get_potential_duplicate returns None when only date matches but amount differs."""
+	def test_get_potential_duplicates_returns_nothing_when_only_date_matches(self):
+		"""Test that get_potential_duplicates returns an empty list when only date matches but amount differs."""
 		# Create first transaction
 		BankTransaction.objects.create(
 			description='Original Transaction',
@@ -110,13 +110,13 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=self.file_import,
 		)
 
-		result = transaction2.get_potential_duplicate()
+		result = transaction2.get_potential_duplicates()
 
-		# Should return None since amount differs
-		self.assertIsNone(result)
+		# Should return nothing since amount differs
+		self.assertEqual(result, [])
 
-	def test_get_potential_duplicate_returns_first_match_when_multiple_duplicates_exist(self):
-		"""Test that get_potential_duplicate returns first match when multiple duplicates exist."""
+	def test_get_potential_duplicates_returns_every_match_when_multiple_duplicates_exist(self):
+		"""Test that get_potential_duplicates returns every match, paired or not, when multiple duplicates exist."""
 		# Create first transaction
 		transaction1 = BankTransaction.objects.create(
 			description='First Transaction',
@@ -127,12 +127,11 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 		)
 
 		# Create second transaction with same amount and date
-		BankTransaction.objects.create(
+		transaction2 = BankTransaction.objects.create(
 			description='Second Transaction',
 			booking_date=date(2024, 1, 15),
 			amount=Decimal('100.50'),
 			file_import=self.file_import,
-			paired_on=timezone.now(),
 		)
 
 		# Create third transaction with same amount and date
@@ -143,13 +142,13 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=self.file_import,
 		)
 
-		result = transaction3.get_potential_duplicate()
+		result = transaction3.get_potential_duplicates()
 
-		# Should return the first transaction (first match)
-		self.assertEqual(result, transaction1)
+		# Should return both transactions, in creation order
+		self.assertEqual(result, [transaction1, transaction2])
 
-	def test_get_potential_duplicate_works_across_different_bank_accounts(self):
-		"""Test that get_potential_duplicate works across different bank accounts."""
+	def test_get_potential_duplicates_works_across_different_bank_accounts(self):
+		"""Test that get_potential_duplicates works across different bank accounts."""
 		# Create second bank account
 		bank_account2 = BankAccount.objects.create(
 			name='Second Bank Account', iban='IT60X0542811101000000654321', personal=True
@@ -181,7 +180,7 @@ class BankTransactionGetPotentialDuplicateTest(TestCase):
 			file_import=file_import2,
 		)
 
-		result = transaction2.get_potential_duplicate()
+		result = transaction2.get_potential_duplicates()
 
 		# Should find the transaction from the other bank account
-		self.assertEqual(result, transaction1)
+		self.assertEqual(result, [transaction1])
