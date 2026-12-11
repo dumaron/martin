@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="full-content">
+    <h1>Account balance trend</h1>
+
+    <div class="page-intro">
+        <p>
+            Balance at the end of each day, week or month of all the accounts together, as one pot: money moved between
+            them is neither earned nor spent. Balances read from bank exports are trusted over transactions, and marked
+            with a square when grouping by day: every other day is reconstructed from the closest previous export,
+            adding the transactions booked since then (or backwards from the first export, before it). An account never
+            exported with a balance is considered closed once its balance is moved to another one: the line is dotted
+            until then.
+        </p>
+
+        <form method="get" action="{% url 'account_balance_trend_page.main_render' %}" class="filter-panel">
+            <div class="filter-field">
+                {{ form.grouping.label_tag }}
+                {{ form.grouping }}
+            </div>
+            <div class="filter-field">
+                {{ form.account_kind.label_tag }}
+                {{ form.account_kind }}
+            </div>
+            <fieldset class="filter-field">
+                <legend>From:</legend>
+                {{ form.start_date }}
+                <label class="filter-checkbox">{{ form.from_beginning }} {{ form.from_beginning.label }}</label>
+                {{ form.start_date.errors }}
+            </fieldset>
+            <fieldset class="filter-field">
+                <legend>To:</legend>
+                {{ form.end_date }}
+                <label class="filter-checkbox">{{ form.until_today }} {{ form.until_today.label }}</label>
+                {{ form.end_date.errors }}
+            </fieldset>
+            <div class="filter-field filter-actions">
+                <button type="submit">Show</button>
+            </div>
+            {{ form.non_field_errors }}
+        </form>
+    </div>
+
+    <script>
+        document.querySelectorAll('.filter-panel [data-disables]').forEach(function (checkbox) {
+            const input = checkbox.form.elements[checkbox.dataset.disables]
+            const sync = function () { input.disabled = checkbox.checked }
+            checkbox.addEventListener('change', sync)
+            sync()
+        })
+    </script>
+
+    {% if chart %}
+        <script src="{% static 'plotly-3.0.0.min.js' %}"></script>
+        {{ chart }}
+    {% elif form.is_valid %}
+        <p>No bank export carries a balance for these accounts yet: import one to see the trend.</p>
+    {% endif %}
+</div>
+{% endblock %}

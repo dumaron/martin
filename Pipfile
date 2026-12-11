@@ -25,6 +25,7 @@ typst = "==0.14.8"
 matplotlib = "==3.10.9"
 toolz = "==1.1.0"
 fsrs = "==6.3.1"
+plotly = "==6.0.0"
 
 [dev-packages]
 

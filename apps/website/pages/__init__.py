@@ -1,4 +1,5 @@
 from . import (
+	account_balance_trend,
 	bank_export_import,
 	bank_file_import_detail,
 	bank_file_import_list,
@@ -58,6 +59,7 @@ __all__ = [
 	'project_work_tree',
 	'maybe_list',
 	'monthly_report',
+	'account_balance_trend',
 	'project_create',
 	'project_detail',
 	'entity_list',
