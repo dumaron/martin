@@ -59,7 +59,7 @@ class FigureStyle:
 				'colorway': self.colorway,
 				'margin': {'l': 24, 'r': 32, 't': 56, 'b': 24},
 				'xaxis': self.boxed_axis(),
-				'yaxis': self.boxed_axis(),
+				'yaxis': {**self.boxed_axis(), 'rangemode': 'tozero'},
 				'legend': {
 					'x': 0.99,
 					'y': 0.98,
