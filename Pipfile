@@ -4,7 +4,7 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-django = "==6.0"
+django = "==6.1.4"
 django-htmx = "==1.26.0"
 tablib = {extras = ["xlsx"], version = "==3.9.0"}
 gunicorn = "==23.0.0"
@@ -16,9 +16,10 @@ django-treenode = "==0.23.2"
 ruff = "==0.14.6"
 openai = "==2.8.1"
 python-telegram-bot = "==22.5"
-pydantic = "==2.12.5"
+pydantic = "==2.14.4"
 django-tables2 = "==2.8.0"
 pydub = "==0.25.1"
+audioop-lts = "==0.2.2"
 fpdf2 = "==2.8.4"
 django-taggit = "==6.1.0"
 typst = "==0.14.8"
@@ -29,4 +30,4 @@ fsrs = "==6.3.1"
 [dev-packages]
 
 [requires]
-python_version = "3.12"
+python_version = "3.15"
