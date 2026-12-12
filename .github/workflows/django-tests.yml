@@ -16,13 +16,13 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.12'
+        python-version: '3.15'
         cache: 'pipenv'
     
     - name: Install dependencies
       run: |
         pip install pipenv
-        pipenv install --dev --python 3.12
+        pipenv install --dev --python 3.15
     
     - name: Run Django tests
       run: |

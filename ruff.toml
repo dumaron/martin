@@ -1,6 +1,6 @@
 line-length = 110
 indent-width = 1
-target-version = "py312"
+target-version = "py314"
 exclude = [
     ".venv",
     "*/migrations"
