@@ -23,7 +23,15 @@
             </thead>
             <tbody id="maybe-list">
                 {% for maybe in open_maybes %}
-                    {% include "maybe_list/maybe_row.html" with maybe=maybe %}
+                    {% partialdef maybe_row inline %}
+                    <tr>
+                        <td class="selection">
+                            <input type="radio" name="maybe_id" value="{{ maybe.id }}">
+                        </td>
+                        <td>{{ maybe.title }}</td>
+                        <td>{{ maybe.notes }}</td>
+                    </tr>
+                    {% endpartialdef %}
                 {% endfor %}
             </tbody>
         </table>
@@ -41,3 +49,25 @@ document.querySelector('#promote-form').addEventListener('change', function() {
 });
 </script>
 {% endblock %}
+
+{% partialdef add_form %}
+<form hx-post="{% url 'maybe_list_page.actions.create' %}"
+      hx-target="#maybe-list"
+      hx-swap="beforeend"
+      hx-on::after-request="if(event.detail.successful) this.remove()">
+    <table class="form">
+        <tbody>
+        <tr>
+            <th><label for="id_title">Title</label></th>
+            <td><input type="text" name="title" id="id_title" required autofocus></td>
+        </tr>
+        <tr>
+            <th><label for="id_notes">Notes</label></th>
+            <td><input type="text" name="notes" id="id_notes"></td>
+        </tr>
+        </tbody>
+    </table>
+    <button type="submit">Add</button>
+    <a href="#" onclick="this.closest('form').remove(); return false;">×</a>
+</form>
+{% endpartialdef %}
