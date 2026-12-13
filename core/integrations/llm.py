@@ -27,8 +27,8 @@ import os
 from dataclasses import dataclass
 from enum import Enum
 
-from openai import OpenAI
 from pydantic import BaseModel
+lazy from openai import OpenAI
 
 
 class Provider(Enum):

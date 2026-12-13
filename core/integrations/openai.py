@@ -1,6 +1,6 @@
 import os
 
-from openai import OpenAI
+lazy from openai import OpenAI
 
 singleton_client = None
 

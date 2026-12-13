@@ -3,7 +3,7 @@ from datetime import datetime
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
-from fpdf import FPDF
+lazy from fpdf import FPDF
 
 from apps.website.pages.page import Page
 from core.models import DailySuggestion, RecurringSuggestion, Task
