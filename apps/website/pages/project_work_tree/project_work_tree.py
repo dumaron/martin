@@ -2,8 +2,8 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from apps.website.pages.page import Page
 from apps.website.components.quick_links import quick_link
+from apps.website.pages.page import Page
 from core.models import Project, Task
 
 page = Page(name='project_work_tree_page', base_route='pages/project-work-tree')

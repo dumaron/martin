@@ -26,7 +26,7 @@ def get_error_detail(response):
 	try:
 		error = response.json()['error']
 		return f'{error["name"]}: {error["detail"]}'
-	except (ValueError, KeyError, TypeError):
+	except ValueError, KeyError, TypeError:
 		return response.text
 
 
@@ -64,7 +64,7 @@ def clear_transaction(transaction, amount=None):
 		data['transaction']['amount'] = int(amount * 1000)
 
 	response = requests.put(
-		url=f'{base_url}/{transaction.budget_id}/transactions/{str(transaction.id)}',
+		url=f'{base_url}/{transaction.budget_id}/transactions/{transaction.id!s}',
 		headers=headers,
 		data=json.dumps(data),
 	)

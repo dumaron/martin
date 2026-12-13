@@ -2,7 +2,6 @@ import datetime as dt
 import re
 from datetime import datetime
 from decimal import Decimal
-from io import StringIO
 
 from django.db import models
 from django.db.models.functions import Coalesce
