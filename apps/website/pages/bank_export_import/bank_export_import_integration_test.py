@@ -24,7 +24,7 @@ class ImportBankExportTest(FileCleanupTestCase):
 		self.credem_account = BankAccount.objects.create(
 			id=CREDEM_BANK_ACCOUNT_ID, name='Credem', iban='IT00X0000000000000000000003', personal=False
 		)
-		self.url = reverse('import_bank_export_page.actions.import_bank_export')
+		self.url = reverse('bank_export_import_page.actions.import_bank_export')
 
 	def upload_fixture(self, file_name):
 		with open(FIXTURES / file_name, 'rb') as fixture:
