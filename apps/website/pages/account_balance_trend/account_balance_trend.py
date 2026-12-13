@@ -9,6 +9,7 @@ from django.utils.safestring import mark_safe
 
 from apps.website.pages.page import Page
 from apps.website.utils.charts import LIGHT_FIGURE, OLD_SCHOOL_CONFIG
+from core.constants import UNICREDIT_BANK_ACCOUNT_ID
 from core.models import BankAccount
 from core.models.bank_account import DailyBalance
 from core.models.bank_account_pot import BankAccountPot
@@ -87,7 +88,7 @@ def end_of_each_period(grouping: str, timeline: Timeline) -> Timeline:
 
 def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, title: str) -> str:
 	"""
-	Plotly chart of the balance of the pot over time, dotted while a retired account still holds part of its money.
+	Plotly chart of the balance of the pot over time, dotted while Unicredit still holds part of its money.
 	When grouped by day, days whose balance has been read from a bank export are marked, as they are the only ones not
 	reconstructed: grouped by week or month, the line goes through the end of each period instead.
 	"""
@@ -107,8 +108,8 @@ def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, 
 		)
 		return lmap(joined_to_next, zip(runs, [*runs[1:], None]))
 
-	def held_by_a_retired_account(day: dt.date) -> bool:
-		return any(account in pot.retirement_days for account in pot.get_holders_on(day))
+	def held_by_unicredit(day: dt.date) -> bool:
+		return UNICREDIT_BANK_ACCOUNT_ID in map(attrgetter('id'), pot.get_holders_on(day))
 
 	segments = segments_of(end_of_each_period(grouping, timeline))
 	color = FIGURE.colorway[0]
@@ -124,7 +125,7 @@ def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, 
 			line={
 				'color': color,
 				'shape': line_shape,
-				'dash': 'dot' if held_by_a_retired_account(points[0].day) else 'solid',
+				'dash': 'dot' if held_by_unicredit(points[0].day) else 'solid',
 			},
 			hovertemplate='%{y:,.2f} €',
 		)
