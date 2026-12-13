@@ -1,9 +1,9 @@
-import typst
+lazy import typst
 
-from apps.website.pages.monthly_report import charts
 from core.constants import FOOD_YNAB_GROUP_CATEGORY_NAME
 from core.models import BankTransaction
 from settings import FONTS_DIR
+lazy from apps.website.pages.monthly_report import charts
 
 from .utils import category_label, money, mono, month_label, report_window, typst_string
 
