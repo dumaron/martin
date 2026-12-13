@@ -1,3 +1,4 @@
+{% with project=node.project %}
 <li class="project-item">
     <div class="project-info">
         <a hx-get="{% url 'project_work_tree_page.partials.project_detail' project.id %}"
@@ -10,7 +11,7 @@
     </div>
 
     <ul class="task-list" id="task-list-{{ project.id }}">
-        {% for task in project.active_tasks %}
+        {% for task in node.active_tasks %}
         <li class="task-item">
             <input type="checkbox" name="task_ids" value="{{ task.id }}" />
             <a hx-get="{% url 'project_work_tree_page.partials.task_detail' task.id %}"
@@ -27,12 +28,11 @@
     </ul>
 
 
-    {% with children=project.get_children %}
-        <ul class="project-children" id="project-children-{{ project.id }}">
-        {% for child in children %}
-            {% include "partials/project_tree_item.html" with project=child %}
-        {% endfor %}
-        </ul>
-    {% endwith %}
+    <ul class="project-children" id="project-children-{{ project.id }}">
+    {% for child in node.children %}
+        {% include "partials/project_tree_item.html" with node=child %}
+    {% endfor %}
+    </ul>
 
 </li>
+{% endwith %}

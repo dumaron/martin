@@ -100,8 +100,8 @@
                 </ul>
             </li>
 
-            {% for project in root_projects %}
-                {% include "partials/project_tree_item.html" with project=project %}
+            {% for node in root_nodes %}
+                {% include "partials/project_tree_item.html" with node=node %}
             {% endfor %}
         </ul>
         <button type="submit">Mark selected as done</button>
