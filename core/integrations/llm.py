@@ -26,7 +26,6 @@ import json
 import os
 from dataclasses import dataclass
 from enum import Enum
-from typing import Type, TypeVar
 
 from openai import OpenAI
 from pydantic import BaseModel
@@ -99,11 +98,8 @@ def _strip_fences(text: str) -> str:
 	return stripped.strip()
 
 
-T = TypeVar('T', bound=BaseModel)
-
-
-def ask(
-	prompt: str, model: Model, *, system: str | None = None, schema: Type[T] | None = None, **kwargs
+def ask[T: BaseModel](
+	prompt: str, model: Model, *, system: str | None = None, schema: type[T] | None = None, **kwargs
 ) -> str | T:
 	"""Send a single-turn query to `model` and return its reply.
 

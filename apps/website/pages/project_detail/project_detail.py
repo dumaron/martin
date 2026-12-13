@@ -2,8 +2,8 @@ from django import forms
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.website.pages.page import Page
 from apps.website.components.quick_links import quick_link
+from apps.website.pages.page import Page
 from core.models import Project
 
 

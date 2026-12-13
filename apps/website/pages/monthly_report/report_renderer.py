@@ -19,8 +19,10 @@ def total_section(year, month, transactions):
 def food_transactions_only(all_transactions):
 	return list(
 		filter(
-			lambda t: t.matched_ynab_transaction.category
-			and t.matched_ynab_transaction.category.category_group_name == FOOD_YNAB_GROUP_CATEGORY_NAME,
+			lambda t: (
+				t.matched_ynab_transaction.category
+				and t.matched_ynab_transaction.category.category_group_name == FOOD_YNAB_GROUP_CATEGORY_NAME
+			),
 			all_transactions,
 		)
 	)
