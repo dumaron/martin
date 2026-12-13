@@ -9,15 +9,12 @@ from django.utils.safestring import mark_safe
 
 from apps.website.pages.page import Page
 from apps.website.utils.charts import LIGHT_FIGURE, OLD_SCHOOL_CONFIG
-from core.constants import UNICREDIT_BANK_ACCOUNT_ID
-from core.models import BankAccount
-from core.models.bank_account import DailyBalance
-from core.models.bank_account_pot import BankAccountPot
+from core.models.bank_account import BankAccount, DailyBalance, get_first_booking_day, sum_daily_balances
 from core.utils.fp import lfilter, lmap
 
 type Timeline = list[DailyBalance]
 
-GROUPINGS = [('day', 'Day'), ('week', 'Week'), ('month', 'Month')]
+GROUPINGS = [('day', 'Day'), ('month', 'Month')]
 ACCOUNT_KINDS = [('shared', 'Shared'), ('personal', 'Personal')]
 
 FIGURE = LIGHT_FIGURE
@@ -61,41 +58,34 @@ class BalanceTrendForm(forms.Form):
 	@staticmethod
 	def default_data() -> dict[str, str]:
 		return {
-			'grouping': 'week',
+			'grouping': 'month',
 			'account_kind': 'shared',
 			'start_date': (dt.date.today() - dt.timedelta(days=365)).isoformat(),
 			'until_today': 'on',
 		}
 
 
-def end_of_each_period(grouping: str, timeline: Timeline) -> Timeline:
+def end_of_each_month(timeline: Timeline) -> Timeline:
 	"""
-	Keep only the last day of each week or month of the timeline: a balance is a stock, so a period is worth what it
-	is left with at its end.
+	Keep only the last day of each month of the timeline: a balance is a stock, so a month is worth what it is left
+	with at its end.
 	"""
-
-	def period_of(day: dt.date) -> dt.date:
-		match grouping:
-			case 'week':
-				return day - dt.timedelta(days=day.weekday())
-			case 'month':
-				return day.replace(day=1)
-			case _:
-				return day
-
-	return list({period_of(daily_balance.day): daily_balance for daily_balance in timeline}.values())
+	return list({daily_balance.day.replace(day=1): daily_balance for daily_balance in timeline}.values())
 
 
-def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, title: str) -> str:
+def balance_trend_chart(accounts: list[BankAccount], timeline: Timeline, grouping: str, title: str) -> str:
 	"""
-	Plotly chart of the balance of the pot over time, dotted while Unicredit still holds part of its money.
+	Plotly chart of the total balance of the accounts over time, dotted while it includes an account closed since.
 	When grouped by day, days whose balance has been read from a bank export are marked, as they are the only ones not
-	reconstructed: grouped by week or month, the line goes through the end of each period instead.
+	reconstructed: grouped by month, the line goes through the end of each period instead.
 	"""
 	line_shape = 'hv' if grouping == 'day' else 'linear'
 
-	def holders_label(day: dt.date) -> str:
-		return ' + '.join(map(attrgetter('name'), pot.get_holders_on(day)))
+	def open_accounts_on(day: dt.date) -> list[BankAccount]:
+		return lfilter(lambda account: account.is_open_on(day), accounts)
+
+	def segment_label(day: dt.date) -> str:
+		return ' + '.join(map(attrgetter('name'), open_accounts_on(day)))
 
 	def segments_of(points: Timeline) -> list[tuple[str, Timeline]]:
 		def joined_to_next(pair: tuple[tuple[str, Timeline], tuple[str, Timeline] | None]) -> tuple[str, Timeline]:
@@ -104,14 +94,11 @@ def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, 
 
 		runs = lmap(
 			lambda label_and_run: (label_and_run[0], list(label_and_run[1])),
-			groupby(points, lambda point: holders_label(point.day)),
+			groupby(points, lambda point: segment_label(point.day)),
 		)
 		return lmap(joined_to_next, zip(runs, [*runs[1:], None]))
 
-	def held_by_unicredit(day: dt.date) -> bool:
-		return UNICREDIT_BANK_ACCOUNT_ID in map(attrgetter('id'), pot.get_holders_on(day))
-
-	segments = segments_of(end_of_each_period(grouping, timeline))
+	segments = segments_of(timeline if grouping == 'day' else end_of_each_month(timeline))
 	color = FIGURE.colorway[0]
 
 	def segment_line(segment: tuple[str, Timeline]) -> go.Scatter:
@@ -125,7 +112,7 @@ def balance_trend_chart(pot: BankAccountPot, timeline: Timeline, grouping: str, 
 			line={
 				'color': color,
 				'shape': line_shape,
-				'dash': 'dot' if held_by_unicredit(points[0].day) else 'solid',
+				'dash': 'dot' if any(map(attrgetter('closed_on'), open_accounts_on(points[0].day))) else 'solid',
 			},
 			hovertemplate='%{y:,.2f} €',
 		)
@@ -173,19 +160,21 @@ def main_render(request):
 		return render(request, 'account_balance_trend/account_balance_trend.html', {'form': form}, status=400)
 
 	grouping, account_kind = form.cleaned_data['grouping'], form.cleaned_data['account_kind']
-	pot = BankAccountPot(list(BankAccount.objects.filter(personal=account_kind == 'personal').order_by('id')))
+	accounts = list(BankAccount.objects.filter(personal=account_kind == 'personal').order_by('id'))
 
 	today = dt.date.today()
 	start_date = (
-		pot.get_first_known_day() or today
+		get_first_booking_day(accounts) or today
 		if form.cleaned_data['from_beginning']
 		else form.cleaned_data['start_date']
 	)
 	end_date = today if form.cleaned_data['until_today'] else form.cleaned_data['end_date']
 
-	timeline = pot.get_daily_balances(start_date, end_date)
+	timeline = sum_daily_balances(
+		lmap(lambda account: account.get_daily_balances(start_date, end_date), accounts)
+	)
 	title = f'{dict(ACCOUNT_KINDS)[account_kind]} money, end of each {grouping}'
-	chart = balance_trend_chart(pot, timeline, grouping, title) if timeline else None
+	chart = balance_trend_chart(accounts, timeline, grouping, title) if timeline else None
 
 	return render(
 		request,

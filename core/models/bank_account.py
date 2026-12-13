@@ -2,9 +2,10 @@ import datetime as dt
 from dataclasses import dataclass
 from decimal import Decimal
 from itertools import accumulate
+from operator import attrgetter
 
 from django.db import models
-from django.db.models import Min
+from django.db.models import Min, Sum
 
 from core.models.bank_transaction import BankTransaction
 from core.utils.fp import lfilter, lmap
@@ -72,23 +73,13 @@ class BankAccount(models.Model):
 	name = models.CharField(max_length=256)
 	iban = models.CharField(max_length=34)
 	personal = models.BooleanField()
+	closed_on = models.DateField(null=True, blank=True)
 
 	class Meta:
 		db_table = 'bank_accounts'
 
 	def __str__(self):
 		return self.name
-
-	def get_first_known_day(self) -> dt.date | None:
-		"""
-		Return the first day anything is known of the account: its first booked transaction or its first export.
-		"""
-		first_booking_day = BankTransaction.objects.filter(file_import__bank_account=self).aggregate(
-			first=Min('booking_date')
-		)['first']
-		first_export_day = self.bankfileimport_set.aggregate(first=Min('export_date'))['first']
-
-		return min(filter(None, (first_booking_day, first_export_day)), default=None)
 
 	def get_imported_balances(self) -> dict[dt.date, Decimal]:
 		"""
@@ -100,3 +91,45 @@ class BankAccount(models.Model):
 			.order_by('export_date', 'import_date')
 			.values_list('export_date', 'balance')
 		)
+
+	def is_open_on(self, day: dt.date) -> bool:
+		return self.closed_on is None or day < self.closed_on
+
+	def get_daily_balances(self, start: dt.date, end: dt.date) -> list[DailyBalance]:
+		"""
+		Return the balance of the account at the end of each day between start and end, both included, reconstructed
+		from its bank exports and its transactions. A closed account is known to hold nothing from the day it was
+		closed.
+		"""
+		closed_days = days_between(self.closed_on, end) if self.closed_on else []
+		known_balances = self.get_imported_balances() | dict.fromkeys(closed_days, Decimal(0))
+		booked_movements = dict(
+			BankTransaction.objects.filter(file_import__bank_account=self, duplicate_of__isnull=True)
+			.order_by()
+			.values('booking_date')
+			.annotate(total=Sum('amount'))
+			.values_list('booking_date', 'total')
+		)
+
+		return reconstruct_daily_balances(known_balances, booked_movements, start, end)
+
+
+def get_first_booking_day(accounts: list[BankAccount]) -> dt.date | None:
+	return BankTransaction.objects.filter(file_import__bank_account__in=accounts).aggregate(
+		first=Min('booking_date')
+	)['first']
+
+
+def sum_daily_balances(histories: list[list[DailyBalance]]) -> list[DailyBalance]:
+	"""
+	Sum, day by day, the balances of several accounts over the same days. Empty when any of them is: the total is
+	unknown when the balance of one of its accounts is.
+	"""
+	return lmap(
+		lambda same_day: DailyBalance(
+			same_day[0].day,
+			sum(map(attrgetter('balance'), same_day), Decimal(0)),
+			from_import=all(map(attrgetter('from_import'), same_day)),
+		),
+		zip(*histories),
+	)
