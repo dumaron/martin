@@ -1,7 +1,6 @@
 import datetime as dt
 from dataclasses import dataclass
 from decimal import Decimal
-from itertools import accumulate
 from operator import attrgetter
 
 from django.db import models
@@ -29,43 +28,30 @@ def reconstruct_daily_balances(
 	end: dt.date,
 ) -> list[DailyBalance]:
 	"""
-	Return the balance at the end of each day between start and end, both included.
-	The balance read from a bank export is trusted over the transactions, which historically contain mistakes:
-	any other day is reconstructed from the closest previous export, adding the movements booked since then.
-	Days before the first export are reconstructed backwards from it. Empty when no export carries a balance.
+	Return the balance at the end of each day between start and end, both included. Empty when no export carries a
+	balance.
+	Bank exports carry the balance of their last day, so the days are walked backwards from the last export: the
+	movements of a day are taken out of its balance to get the one of the day before, until an earlier export tells
+	its own. When exports and movements disagree, the difference shows up on the day after the earlier export.
 	"""
 	if not imported_balances:
 		return []
 
-	def movements_on(day: dt.date) -> Decimal:
-		return booked_movements.get(day, Decimal(0))
-
-	def next_day(previous: DailyBalance, day: dt.date) -> DailyBalance:
-		if day in imported_balances:
-			return DailyBalance(day, imported_balances[day], from_import=True)
-		return DailyBalance(day, previous.balance + movements_on(day), from_import=False)
-
-	def previous_day(following: DailyBalance, day: dt.date) -> DailyBalance:
-		return DailyBalance(day, following.balance - movements_on(following.day), from_import=False)
-
-	first_import_day = min(imported_balances)
-	first_import = DailyBalance(first_import_day, imported_balances[first_import_day], from_import=True)
-
-	from_first_import_onwards = list(
-		accumulate(days_between(first_import_day + dt.timedelta(days=1), end), next_day, initial=first_import)
-	)
-	before_first_import = list(
-		accumulate(
-			reversed(days_between(start, first_import_day - dt.timedelta(days=1))),
-			previous_day,
-			initial=first_import,
+	last_import_day = max(imported_balances)
+	last_movement_day = max(booked_movements, default=last_import_day)
+	if last_movement_day > last_import_day:
+		raise ValueError(
+			f'Movements booked on {last_movement_day}, after the last known balance of {last_import_day}'
 		)
-	)[1:]
 
-	return lfilter(
-		lambda daily_balance: start <= daily_balance.day <= end,
-		[*reversed(before_first_import), *from_first_import_onwards],
-	)
+	balance = imported_balances[last_import_day]
+	daily_balances = []
+	for day in reversed(days_between(start, max(last_import_day, end))):
+		balance = imported_balances.get(day, balance)
+		daily_balances.append(DailyBalance(day, balance, from_import=day in imported_balances))
+		balance -= booked_movements.get(day, Decimal(0))
+
+	return lfilter(lambda daily_balance: daily_balance.day <= end, reversed(daily_balances))
 
 
 class BankAccount(models.Model):
@@ -101,7 +87,7 @@ class BankAccount(models.Model):
 		from its bank exports and its transactions. A closed account is known to hold nothing from the day it was
 		closed.
 		"""
-		closed_days = days_between(self.closed_on, end) if self.closed_on else []
+		closed_days = days_between(self.closed_on, max(self.closed_on, end)) if self.closed_on else []
 		known_balances = self.get_imported_balances() | dict.fromkeys(closed_days, Decimal(0))
 		booked_movements = dict(
 			BankTransaction.objects.filter(file_import__bank_account=self, duplicate_of__isnull=True)
