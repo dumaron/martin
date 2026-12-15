@@ -31,7 +31,7 @@ def dismiss(request):
 
 @page.partial('add-form')
 def add_form(request):
-	return render(request, 'maybe_list/maybe_add_form.html')
+	return render(request, 'maybe_list/maybe_list.html#add_form')
 
 
 @page.action('create')
@@ -43,4 +43,4 @@ def create(request):
 		return HttpResponseBadRequest('A maybe needs a title')
 
 	maybe = Maybe.objects.create(title=title, notes=notes)
-	return render(request, 'maybe_list/maybe_row.html', {'maybe': maybe})
+	return render(request, 'maybe_list/maybe_list.html#maybe_row', {'maybe': maybe})

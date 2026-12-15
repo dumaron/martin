@@ -68,7 +68,7 @@ class Page:
 
 		@page.partial('add-form')
 		def add_form(request):
-			return render(request, 'maybe_list/maybe_add_form.html')
+			return render(request, 'maybe_list/maybe_list.html#add_form')
 
 	In urls.py:
 
