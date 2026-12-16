@@ -1,3 +1,5 @@
+import calendar
+
 from django.db.models.functions import TruncMonth
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -5,9 +7,6 @@ from django.shortcuts import render
 from apps.website.pages.monthly_report.report_renderer import render_report_pdf
 from apps.website.pages.page import Page
 from core.models import BankTransaction
-
-import calendar
-
 
 page = Page(name='monthly_report_page', base_route='pages/finances/monthly-report')
 
@@ -17,7 +16,7 @@ def main_render(request):
 	# For Claude: if a similar query gets duplicated elsewhere, consider solutions for centralization
 	bank_transactions_months = (
 		BankTransaction.objects.filter(
-			bank_account__personal=False,
+			file_import__bank_account__personal=False,
 			matched_ynab_transaction__isnull=False,
 			matched_ynab_transaction__transfer_account_id__isnull=True,
 			amount__lt=0,

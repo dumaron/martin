@@ -16,4 +16,4 @@ class BankTransactionDescriptionHint(models.Model):
 		return cls.objects.create(regex=f'(?i){re.escape(text)}', hint=hint)
 
 	def __str__(self):
-		return self.regex
+		return self.hint

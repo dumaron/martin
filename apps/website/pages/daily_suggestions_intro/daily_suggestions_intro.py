@@ -31,10 +31,10 @@ def main_render(request):
 		for day in days_in_month:
 			day_string = f'{year_number}-{month_number:02d}-{day:02d}'
 			# if the day cannot exist in the month, add None to the row
-			if day > calendar.monthrange(year_number, month_number)[1]:
-				row.append('INVALID')
 			# if the month is the current month, mark as invalid all days from tomorrow to the end of the day
-			elif month_number == datetime.date.today().month and day > (datetime.date.today().day + 1):
+			if day > calendar.monthrange(year_number, month_number)[1] or (
+				month_number == datetime.date.today().month and day > (datetime.date.today().day + 1)
+			):
 				row.append('INVALID')
 			# now, if the entry is in the dictionary, add it to the row
 			else:
@@ -46,7 +46,7 @@ def main_render(request):
 
 		previous_entries_matrix.append({'month': month, 'entries': row})
 
-		sorted_entries = reversed(sorted(previous_entries_matrix, key=lambda x: x['month']))
+	sorted_entries = reversed(sorted(previous_entries_matrix, key=lambda x: x['month']))
 
 	return render(
 		request,
