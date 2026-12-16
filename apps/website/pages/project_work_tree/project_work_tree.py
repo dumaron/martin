@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 from django.db.models import Prefetch
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,44 +7,26 @@ from toolz import groupby
 from apps.website.components.quick_links import quick_link
 from apps.website.pages.page import Page
 from core.models import Project, Task
-from core.utils.fp import lmap
 
 page = Page(name='project_work_tree_page', base_route='pages/project-work-tree')
 
 
-@dataclass(frozen=True)
-class ProjectNode:
-	project: Project
-	active_tasks: list[Task]
-	children: list[ProjectNode]
-
-
-def active_project_tree() -> list[ProjectNode]:
-	projects = Project.objects.filter(status='active').prefetch_related(
-		Prefetch(
-			'tasks', queryset=Task.objects.filter(status__in=['active', 'pending']), to_attr='prefetched_active_tasks'
-		)
-	)
-	projects_by_parent_id = groupby(lambda project: project.parent_id, projects)
-
-	def node(project: Project) -> ProjectNode:
-		return ProjectNode(
-			project=project,
-			active_tasks=project.prefetched_active_tasks,
-			children=lmap(node, projects_by_parent_id.get(project.id, [])),
-		)
-
-	return lmap(node, projects_by_parent_id.get(None, []))
-
-
 @page.main
 def main_render(request):
+	projects = Project.objects.filter(status='active').prefetch_related(
+		Prefetch('tasks', queryset=Task.objects.filter(status__in=['active', 'pending']), to_attr='active_tasks')
+	)
+	projects_by_parent_id = groupby(lambda project: project.parent_id, projects)
+	for project in projects:
+		project.children = projects_by_parent_id.get(project.id, [])
+
+	root_projects = projects_by_parent_id.get(None, [])
 	orphan_tasks = Task.objects.filter(project__isnull=True, status__in=['pending', 'active'])
 
 	return render(
 		request,
 		'project_work_tree/project_work_tree.html',
-		{'root_nodes': active_project_tree(), 'orphan_tasks': orphan_tasks},
+		{'root_projects': root_projects, 'orphan_tasks': orphan_tasks},
 	)
 
 
@@ -99,11 +79,7 @@ def create_subproject(request, project_id):
 		return HttpResponseBadRequest('A project needs a title')
 
 	subproject = Project.objects.create(title=title, parent=parent_project, status='active')
-	return render(
-		request,
-		'project_work_tree/subproject_item.html',
-		{'subproject_node': ProjectNode(project=subproject, active_tasks=[], children=[])},
-	)
+	return render(request, 'project_work_tree/subproject_item.html', {'subproject': subproject})
 
 
 @page.partial('project/<int:project_id>/detail')
