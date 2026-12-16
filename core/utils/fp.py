@@ -1,7 +1,7 @@
-from toolz import concat, curry, pipe, pluck, unique
+from toolz import concat, curry, juxt, pipe, pluck, unique
 from toolz.curried import sorted
 
-# `pipe`, `pluck`, `sorted`, `concat` and `unique` are re-exported as-is: toolz's versions already do exactly
+# `pipe`, `pluck`, `sorted`, `concat`, `unique` and `juxt` are re-exported as-is: toolz's versions already do exactly
 # what we want, and keeping them here means callers get the whole fp toolbox from a single import instead of
 # reaching into toolz.
 __all__ = [
@@ -10,13 +10,16 @@ __all__ = [
 	'sorted',
 	'concat',
 	'unique',
+	'juxt',
 	'lmap',
 	'lfilter',
 	'lunique',
 	'separate',
 	'ternary',
 	'eq',
+	'either',
 	'first',
+	'first_or_none',
 	'last',
 	'key',
 	'value',
@@ -73,10 +76,20 @@ def eq(value_1, value_2):
 
 
 @curry
+def either(preds, value):
+	"""Curried `or` between predicates: `either([pred_1, pred_2])` is a predicate true when at least one of them is."""
+	return any(pred(value) for pred in preds)
+
+
+@curry
 def first(array):
 	if array is None:
 		return None
 	return array[0]
+
+
+def first_or_none(seq):
+	return next(iter(seq), None)
 
 
 @curry

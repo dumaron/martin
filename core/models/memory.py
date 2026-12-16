@@ -21,7 +21,7 @@ class Memory(models.Model):
 		verbose_name_plural = 'memories'
 
 	@staticmethod
-	def select_memory_for_today() -> 'Memory | None':
+	def select_memory_for_today() -> Memory | None:
 		"""
 		Select a memory to be shown today among the one never selected before or selected a long time ago
 		"""

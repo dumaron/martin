@@ -29,6 +29,7 @@
     --color-background-primary: white;
     --color-background-box: white;
     --color-background-secondary: gainsboro;
+    --color-background-panel: #f4f4f4;
     --color-background-hover: bisque;
     --color-background-highlight: papayawhip;
     --color-background-flash: lemonchiffon;
@@ -85,6 +86,7 @@
     --color-background-primary: #2a2724;
     --color-background-box: #211e1b;
     --color-background-secondary: #3a3631;
+    --color-background-panel: #46433f;
     --color-background-hover: #413c36;
     --color-background-highlight: #3a2f1e;
     --color-background-flash: #3b3a1c;

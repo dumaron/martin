@@ -13,9 +13,9 @@ def create_ynab_transaction_from_bank_transaction(budget_id, bank_transaction, m
 	amount = bank_transaction.amount
 	date = bank_transaction.date
 
-	account = YnabAccount.objects.filter(linked_bank_account=bank_transaction.bank_account).first()
+	account = YnabAccount.objects.filter(linked_bank_account=bank_transaction.file_import.bank_account).first()
 	if not account:
-		raise Exception(f'No YNAB account found for bank account {bank_transaction.bank_account}')
+		raise Exception(f'No YNAB account found for bank account {bank_transaction.file_import.bank_account}')
 
 	# 1. Create the transaction on YNAB remote database. The transaction is already cleared
 	remote_transaction = create_transaction(budget_id, account.id, amount, date, memo, ynab_category)
@@ -34,5 +34,3 @@ def create_ynab_transaction_from_bank_transaction(budget_id, bank_transaction, m
 	bank_transaction.matched_ynab_transaction = local_ynab_transaction
 	bank_transaction.paired_on = datetime.now()
 	bank_transaction.save()
-
-	return
