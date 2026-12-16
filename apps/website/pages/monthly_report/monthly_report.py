@@ -1,3 +1,5 @@
+import calendar
+
 from django.db.models.functions import TruncMonth
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -5,9 +7,6 @@ from django.shortcuts import render
 from apps.website.pages.monthly_report.report_renderer import render_report_pdf
 from apps.website.pages.page import Page
 from core.models import BankTransaction
-
-import calendar
-
 
 page = Page(name='monthly_report_page', base_route='pages/finances/monthly-report')
 
