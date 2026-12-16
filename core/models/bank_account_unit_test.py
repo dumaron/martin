@@ -17,9 +17,9 @@ class ReconstructDailyBalancesTest(SimpleTestCase):
 				end=date(2026, 1, 11),
 			),
 			[
-				DailyBalance(date(2026, 1, 9), Decimal(800), from_import=False),
-				DailyBalance(date(2026, 1, 10), Decimal(1000), from_import=True),
-				DailyBalance(date(2026, 1, 11), Decimal(1000), from_import=False),
+				DailyBalance(date(2026, 1, 9), Decimal(800)),
+				DailyBalance(date(2026, 1, 10), Decimal(1000)),
+				DailyBalance(date(2026, 1, 11), Decimal(1000)),
 			],
 		)
 
@@ -33,10 +33,10 @@ class ReconstructDailyBalancesTest(SimpleTestCase):
 				end=date(2026, 1, 13),
 			),
 			[
-				DailyBalance(date(2026, 1, 10), Decimal(1000), from_import=True),
-				DailyBalance(date(2026, 1, 11), Decimal(950), from_import=False),
-				DailyBalance(date(2026, 1, 12), Decimal(950), from_import=False),
-				DailyBalance(date(2026, 1, 13), Decimal(1150), from_import=True),
+				DailyBalance(date(2026, 1, 10), Decimal(1000)),
+				DailyBalance(date(2026, 1, 11), Decimal(950)),
+				DailyBalance(date(2026, 1, 12), Decimal(950)),
+				DailyBalance(date(2026, 1, 13), Decimal(1150)),
 			],
 		)
 
@@ -53,10 +53,10 @@ class ReconstructDailyBalancesTest(SimpleTestCase):
 				end=date(2026, 1, 13),
 			),
 			[
-				DailyBalance(date(2026, 1, 10), Decimal(1000), from_import=True),
-				DailyBalance(date(2026, 1, 11), Decimal(900), from_import=False),
-				DailyBalance(date(2026, 1, 12), Decimal(900), from_import=False),
-				DailyBalance(date(2026, 1, 13), Decimal(900), from_import=True),
+				DailyBalance(date(2026, 1, 10), Decimal(1000)),
+				DailyBalance(date(2026, 1, 11), Decimal(900)),
+				DailyBalance(date(2026, 1, 12), Decimal(900)),
+				DailyBalance(date(2026, 1, 13), Decimal(900)),
 			],
 		)
 
@@ -73,10 +73,10 @@ class ReconstructDailyBalancesTest(SimpleTestCase):
 				end=date(2026, 1, 13),
 			),
 			[
-				DailyBalance(date(2026, 1, 10), Decimal(1000), from_import=True),
-				DailyBalance(date(2026, 1, 11), Decimal(1050), from_import=False),
-				DailyBalance(date(2026, 1, 12), Decimal(950), from_import=False),
-				DailyBalance(date(2026, 1, 13), Decimal(950), from_import=True),
+				DailyBalance(date(2026, 1, 10), Decimal(1000)),
+				DailyBalance(date(2026, 1, 11), Decimal(1050)),
+				DailyBalance(date(2026, 1, 12), Decimal(950)),
+				DailyBalance(date(2026, 1, 13), Decimal(950)),
 			],
 		)
 

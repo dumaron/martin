@@ -14,7 +14,6 @@ from core.utils.fp import lfilter, lmap
 class DailyBalance:
 	day: dt.date
 	balance: Decimal
-	from_import: bool
 
 
 def days_between(start: dt.date, end: dt.date) -> list[dt.date]:
@@ -48,7 +47,7 @@ def reconstruct_daily_balances(
 	daily_balances = []
 	for day in reversed(days_between(start, max(last_import_day, end))):
 		balance = imported_balances.get(day, balance)
-		daily_balances.append(DailyBalance(day, balance, from_import=day in imported_balances))
+		daily_balances.append(DailyBalance(day, balance))
 		balance -= booked_movements.get(day, Decimal(0))
 
 	return lfilter(lambda daily_balance: daily_balance.day <= end, reversed(daily_balances))
@@ -78,17 +77,14 @@ class BankAccount(models.Model):
 			.values_list('export_date', 'balance')
 		)
 
-	def is_open_on(self, day: dt.date) -> bool:
-		return self.closed_on is None or day < self.closed_on
-
 	def get_daily_balances(self, start: dt.date, end: dt.date) -> list[DailyBalance]:
 		"""
 		Return the balance of the account at the end of each day between start and end, both included, reconstructed
 		from its bank exports and its transactions. A closed account is known to hold nothing from the day it was
 		closed.
 		"""
-		closed_days = days_between(self.closed_on, max(self.closed_on, end)) if self.closed_on else []
-		known_balances = self.get_imported_balances() | dict.fromkeys(closed_days, Decimal(0))
+		closing_balance = {self.closed_on: Decimal(0)} if self.closed_on else {}
+		known_balances = self.get_imported_balances() | closing_balance
 		booked_movements = dict(
 			BankTransaction.objects.filter(file_import__bank_account=self, duplicate_of__isnull=True)
 			.order_by()
@@ -115,7 +111,6 @@ def sum_daily_balances(histories: list[list[DailyBalance]]) -> list[DailyBalance
 		lambda same_day: DailyBalance(
 			same_day[0].day,
 			sum(map(attrgetter('balance'), same_day), Decimal(0)),
-			from_import=all(map(attrgetter('from_import'), same_day)),
 		),
 		zip(*histories),
 	)

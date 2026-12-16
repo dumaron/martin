@@ -75,7 +75,7 @@ class FigureStyle:
 					'font': {'family': FIGURE_FONT_STACK, 'color': self.ink},
 				},
 			},
-			data={'scatter': [go.Scatter(line={'width': 1.5}, marker={'size': 7, 'line': {'width': 1.5}})]},
+			data={'scatter': [go.Scatter(line={'width': 1.5})]},
 		)
 
 

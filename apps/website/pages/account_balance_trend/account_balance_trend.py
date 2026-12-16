@@ -1,5 +1,4 @@
 import datetime as dt
-from itertools import groupby
 from operator import attrgetter
 
 import plotly.graph_objects as go
@@ -10,14 +9,12 @@ from django.utils.safestring import mark_safe
 from apps.website.pages.page import Page
 from apps.website.utils.charts import LIGHT_FIGURE, OLD_SCHOOL_CONFIG
 from core.models.bank_account import BankAccount, DailyBalance, get_first_booking_day, sum_daily_balances
-from core.utils.fp import lfilter, lmap
+from core.utils.fp import lmap
 
 type Timeline = list[DailyBalance]
 
 GROUPINGS = [('day', 'Day'), ('month', 'Month')]
 ACCOUNT_KINDS = [('shared', 'Shared'), ('personal', 'Personal')]
-
-FIGURE = LIGHT_FIGURE
 
 
 class BalanceTrendForm(forms.Form):
@@ -73,75 +70,27 @@ def end_of_each_month(timeline: Timeline) -> Timeline:
 	return list({daily_balance.day.replace(day=1): daily_balance for daily_balance in timeline}.values())
 
 
-def balance_trend_chart(accounts: list[BankAccount], timeline: Timeline, grouping: str, title: str) -> str:
+def balance_trend_chart(timeline: Timeline, grouping: str, title: str) -> str:
 	"""
-	Plotly chart of the total balance of the accounts over time, dotted while it includes an account closed since.
-	When grouped by day, days whose balance has been read from a bank export are marked, as they are the only ones not
-	reconstructed: grouped by month, the line goes through the end of each period instead.
+	Plotly chart of a balance over time. Grouped by day, each balance holds until the next one; grouped by month, the
+	line goes through the end of each month.
 	"""
-	line_shape = 'hv' if grouping == 'day' else 'linear'
+	points = timeline if grouping == 'day' else end_of_each_month(timeline)
 
-	def open_accounts_on(day: dt.date) -> list[BankAccount]:
-		return lfilter(lambda account: account.is_open_on(day), accounts)
-
-	def segment_label(day: dt.date) -> str:
-		return ' + '.join(map(attrgetter('name'), open_accounts_on(day)))
-
-	def segments_of(points: Timeline) -> list[tuple[str, Timeline]]:
-		def joined_to_next(pair: tuple[tuple[str, Timeline], tuple[str, Timeline] | None]) -> tuple[str, Timeline]:
-			(label, run), following = pair
-			return (label, [*run, following[1][0]]) if following else (label, run)
-
-		runs = lmap(
-			lambda label_and_run: (label_and_run[0], list(label_and_run[1])),
-			groupby(points, lambda point: segment_label(point.day)),
-		)
-		return lmap(joined_to_next, zip(runs, [*runs[1:], None]))
-
-	segments = segments_of(timeline if grouping == 'day' else end_of_each_month(timeline))
-	color = FIGURE.colorway[0]
-
-	def segment_line(segment: tuple[str, Timeline]) -> go.Scatter:
-		label, points = segment
-		return go.Scatter(
+	figure = go.Figure(
+		go.Scatter(
 			x=lmap(attrgetter('day'), points),
 			y=lmap(attrgetter('balance'), points),
-			name=label,
-			legendgroup=label,
 			mode='lines',
-			line={
-				'color': color,
-				'shape': line_shape,
-				'dash': 'dot' if any(map(attrgetter('closed_on'), open_accounts_on(points[0].day))) else 'solid',
-			},
-			hovertemplate='%{y:,.2f} €',
+			line={'shape': 'hv' if grouping == 'day' else 'linear'},
+			hovertemplate='%{y:,.2f} €<extra></extra>',
 		)
-
-	def bank_export_markers() -> go.Scatter:
-		from_imports = lfilter(attrgetter('from_import'), timeline)
-		return go.Scatter(
-			x=lmap(attrgetter('day'), from_imports),
-			y=lmap(attrgetter('balance'), from_imports),
-			name='Bank export',
-			showlegend=False,
-			mode='markers',
-			marker={
-				'color': color,
-				'symbol': 'square-open',
-			},
-			hovertemplate='%{y:,.2f} € from bank export',
-		)
-
-	figure = go.Figure(lmap(segment_line, segments))
-	if grouping == 'day':
-		figure.add_trace(bank_export_markers())
-
+	)
 	figure.update_layout(
-		template=FIGURE.template(),
+		template=LIGHT_FIGURE.template(),
 		title={'text': title},
 		height=540,
 		hovermode='x unified',
-		showlegend=len(segments) > 1,
 		xaxis={'title': {'text': 'Date'}},
 		yaxis={'title': {'text': 'Balance [€]'}, 'tickformat': ',.0f'},
 	)
@@ -174,7 +123,7 @@ def main_render(request):
 		lmap(lambda account: account.get_daily_balances(start_date, end_date), accounts)
 	)
 	title = f'{dict(ACCOUNT_KINDS)[account_kind]} money, end of each {grouping}'
-	chart = balance_trend_chart(accounts, timeline, grouping, title) if timeline else None
+	chart = balance_trend_chart(timeline, grouping, title) if timeline else None
 
 	return render(
 		request,
