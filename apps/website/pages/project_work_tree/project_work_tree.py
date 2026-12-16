@@ -1,6 +1,8 @@
+from django.db.models import Prefetch
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from toolz import groupby
 
 from apps.website.components.quick_links import quick_link
 from apps.website.pages.page import Page
@@ -11,7 +13,14 @@ page = Page(name='project_work_tree_page', base_route='pages/project-work-tree')
 
 @page.main
 def main_render(request):
-	root_projects = Project.objects.filter(parent__isnull=True, status='active')
+	projects = Project.objects.filter(status='active').prefetch_related(
+		Prefetch('tasks', queryset=Task.objects.filter(status__in=['active', 'pending']), to_attr='active_tasks')
+	)
+	projects_by_parent_id = groupby(lambda project: project.parent_id, projects)
+	for project in projects:
+		project.children = projects_by_parent_id.get(project.id, [])
+
+	root_projects = projects_by_parent_id.get(None, [])
 	orphan_tasks = Task.objects.filter(project__isnull=True, status__in=['pending', 'active'])
 
 	return render(
