@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "2387896dc0df3e712739937dbf32f5829beef2d2b66dea6d249cbf356dc9ffbd"
+            "sha256": "3784840c93f7822844762e384c1a97bb26074265731639781b4b2a9e1ea91eaa"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -908,6 +908,14 @@
             "index": "pypi",
             "version": "==3.10.9"
         },
+        "narwhals": {
+            "hashes": [
+                "sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6",
+                "sha256:f41ade477d3e252841b2dc89b6085933f598560859fc32413f8b0dab636a8aec"
+            ],
+            "markers": "python_version >= '3.11'",
+            "version": "==2.31.0"
+        },
         "numpy": {
             "hashes": [
                 "sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db",
@@ -1093,6 +1101,15 @@
             ],
             "markers": "python_version >= '3.11'",
             "version": "==13.0.0"
+        },
+        "plotly": {
+            "hashes": [
+                "sha256:c4aad38b8c3d65e4a5e7dd308b084143b9025c2cc9d5317fc1f1d30958db87d3",
+                "sha256:f708871c3a9349a68791ff943a5781b1ec04de7769ea69068adcd9202e57653a"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.8'",
+            "version": "==6.0.0"
         },
         "pydantic": {
             "hashes": [
