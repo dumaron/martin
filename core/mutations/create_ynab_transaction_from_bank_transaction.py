@@ -34,5 +34,3 @@ def create_ynab_transaction_from_bank_transaction(budget_id, bank_transaction, m
 	bank_transaction.matched_ynab_transaction = local_ynab_transaction
 	bank_transaction.paired_on = datetime.now()
 	bank_transaction.save()
-
-	return

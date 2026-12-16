@@ -1,8 +1,10 @@
 from datetime import date
+
 from django.contrib.auth.models import User
-from django.test import TestCase, Client
+from django.test import Client, TestCase
 from django.urls import reverse
-from core.models import RecurringSuggestion, Task, Project, RecurrenceRule
+
+from core.models import Project, RecurrenceRule, RecurringSuggestion, Task
 
 
 class DailySuggestionDetailTest(TestCase):
