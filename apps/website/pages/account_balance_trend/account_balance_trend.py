@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from apps.website.pages.page import Page
 from apps.website.utils.charts import LIGHT_FIGURE, OLD_SCHOOL_CONFIG
 from core.models.bank_account import BankAccount, DailyBalance, get_first_booking_day, sum_daily_balances
-from core.utils.fp import lmap
+from core.utils.fp import either, lfilter, lmap
 
 type Timeline = list[DailyBalance]
 
@@ -65,9 +65,16 @@ class BalanceTrendForm(forms.Form):
 def end_of_each_month(timeline: Timeline) -> Timeline:
 	"""
 	Keep only the last day of each month of the timeline: a balance is a stock, so a month is worth what it is left
-	with at its end.
+	with at its end. A month not ended yet is worth its last available day.
 	"""
-	return list({daily_balance.day.replace(day=1): daily_balance for daily_balance in timeline}.values())
+
+	def is_end_of_month(daily_balance: DailyBalance) -> bool:
+		return (daily_balance.day + dt.timedelta(days=1)).day == 1
+
+	def is_last_available(daily_balance: DailyBalance) -> bool:
+		return daily_balance == timeline[-1]
+
+	return lfilter(either([is_end_of_month, is_last_available]), timeline)
 
 
 def balance_trend_chart(timeline: Timeline, grouping: str, title: str) -> str:
