@@ -6,10 +6,10 @@ from core.models import JobExecution
 
 
 class JobExecutionTable(tables.Table):
-	task_name = tables.LinkColumn(
+	job_name = tables.LinkColumn(
 		'job_execution_detail_page.main_render',
 		args=[tables.A('pk')],
-		accessor='task_name',
+		accessor='job_name',
 		orderable=False,
 		verbose_name='Job',
 	)
@@ -21,7 +21,7 @@ class JobExecutionTable(tables.Table):
 	class Meta:
 		model = JobExecution
 		template_name = 'django_tables2/table.html'
-		fields = ('task_name', 'status', 'enqueued_at', 'started_at', 'duration')
+		fields = ('job_name', 'status', 'enqueued_at', 'started_at', 'duration')
 
 	def render_duration(self, record):
 		if record.duration_seconds is None:

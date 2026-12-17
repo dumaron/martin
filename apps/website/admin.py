@@ -1,8 +1,6 @@
 from datetime import datetime
 
 from django.contrib import admin
-from django_tasks_db.admin import DBTaskResultAdmin
-from django_tasks_db.models import DBTaskResult
 
 from core.models import (
 	BankAccount,
@@ -150,11 +148,16 @@ class JobExecutionLogInline(admin.TabularInline):
 		return False
 
 
-class JobExecutionAdmin(DBTaskResultAdmin):
-	list_display = ['task_name', 'status', 'return_value', 'enqueued_at', 'started_at', 'finished_at']
-	list_filter = ['status', 'task_path']
+class JobExecutionAdmin(admin.ModelAdmin):
+	list_display = ['job_name', 'status', 'return_value', 'enqueued_at', 'started_at', 'finished_at']
+	list_filter = ['status', 'job_path']
 	inlines = [JobExecutionLogInline]
 
+	def has_add_permission(self, request):
+		return False
 
-admin.site.unregister(DBTaskResult)
+	def has_change_permission(self, request, obj=None):
+		return False
+
+
 admin.site.register(JobExecution, JobExecutionAdmin)

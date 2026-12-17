@@ -2,20 +2,8 @@ import logging
 from contextvars import ContextVar
 
 from django.db import DatabaseError
-from django.dispatch import receiver
-from django.tasks.signals import task_finished, task_started
 
-current_execution_id: ContextVar[str | None] = ContextVar('current_execution_id', default=None)
-
-
-@receiver(task_started)
-def set_current_execution(task_result, **kwargs):
-	current_execution_id.set(task_result.id)
-
-
-@receiver(task_finished)
-def clear_current_execution(**kwargs):
-	current_execution_id.set(None)
+current_execution_id: ContextVar[int | None] = ContextVar('current_execution_id', default=None)
 
 
 class JobExecutionLogHandler(logging.Handler):

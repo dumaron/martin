@@ -29,7 +29,6 @@ INSTALLED_APPS = [
 	'django_htmx',
 	'django_tables2',
 	'taggit',
-	'django_tasks_db',
 	'core',
 	'apps.website',
 	'apps.jobs',
@@ -127,7 +126,7 @@ AUTH_USER_MODEL = 'auth.User'
 TEST_RUNNER = 'settings.test_runner.ColocatedTestRunner'
 
 
-TASKS = {'default': {'BACKEND': 'django_tasks_db.DatabaseBackend'}}
+TASKS = {'default': {'BACKEND': 'core.jobs.backend.JobBackend'}}
 
 LOGGING = {
 	'version': 1,

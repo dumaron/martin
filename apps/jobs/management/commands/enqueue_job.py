@@ -4,7 +4,7 @@ from core.jobs import JOBS
 
 
 class Command(BaseCommand):
-	help = 'Enqueue a job: the worker (`manage.py db_worker`) will execute it'
+	help = 'Enqueue a job: the job runner (`manage.py run_jobs`) will execute it'
 
 	def add_arguments(self, parser):
 		parser.add_argument('name', choices=sorted(JOBS), help='Name of the job to enqueue')

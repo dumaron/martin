@@ -2,13 +2,13 @@
 
 {% block content %}
 <div class="fixed-content">
-    <h1>Job execution: {{ execution.task_name }}</h1>
+    <h1>Job execution #{{ execution.id }}: {{ execution.job_name }}</h1>
 
     <table class="horizontal">
         <tbody>
             <tr>
                 <th>Job</th>
-                <td>{{ execution.task_path }}</td>
+                <td>{{ execution.job_path }}</td>
             </tr>
             <tr>
                 <th>Status</th>
@@ -33,10 +33,6 @@
             <tr>
                 <th>Arguments</th>
                 <td><pre class="code-block">{{ arguments }}</pre></td>
-            </tr>
-            <tr>
-                <th>Execution ID</th>
-                <td>{{ execution.id }}</td>
             </tr>
         </tbody>
     </table>

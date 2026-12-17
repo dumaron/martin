@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "5e6a66f6092e7dd46f797150d2d2a4feded0b6b2b7a55ec1bf48befc8aff20da"
+            "sha256": "3784840c93f7822844762e384c1a97bb26074265731639781b4b2a9e1ea91eaa"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -34,11 +34,11 @@
         },
         "asgiref": {
             "hashes": [
-                "sha256:3304fce373d20fcfe5aa986f489e93981e8ef83a002c6fa2525d7a549048f928",
-                "sha256:45b323f140cf35211151344b25541a7221a54ac103353dff0eb9ef3a70817bf9"
+                "sha256:034cc8cbf72d00553b4be256703ac545120b4e50af13b49dec99da899aeeecb4",
+                "sha256:f9596a2434512686473d50f96ff6207fbba49ae1a785dfac614df4aeb085674d"
             ],
             "markers": "python_version >= '3.11'",
-            "version": "==3.14.0"
+            "version": "==3.13.0"
         },
         "audioop-lts": {
             "hashes": [
@@ -417,14 +417,6 @@
             "markers": "python_version >= '3.9'",
             "version": "==1.26.0"
         },
-        "django-stubs-ext": {
-            "hashes": [
-                "sha256:b6eda763b19f469a7baefc434b0a2bfea5cf5760be7c1cadc5d63a6f10f13091",
-                "sha256:ff528a9b42d8b44e84b6bc4c6256995d852ca66defc41ca76d91af0af37596dc"
-            ],
-            "markers": "python_version >= '3.11'",
-            "version": "==6.1.3"
-        },
         "django-tables2": {
             "hashes": [
                 "sha256:0dea3401bb99a0164ba09e20d59a7d90856fdc05e5ae2da9a14d0fa14d99257c",
@@ -442,15 +434,6 @@
             "index": "pypi",
             "markers": "python_version >= '3.8'",
             "version": "==6.1.0"
-        },
-        "django-tasks-db": {
-            "hashes": [
-                "sha256:09630d417cf722b07e1439b837403e18e86455908ba532fa6795b0d23dc3ff23",
-                "sha256:a3a47250b09d40e9b289851d2a550d840d29e59ee3e7115129831e291bb35576"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.10'",
-            "version": "==0.13.0"
         },
         "django-treenode": {
             "hashes": [
