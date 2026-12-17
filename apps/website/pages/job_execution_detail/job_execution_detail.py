@@ -1,0 +1,33 @@
+import json
+
+from django.shortcuts import get_object_or_404, render
+
+from apps.website.components.quick_links import quick_link
+from apps.website.pages.page import Page
+from core.models import JobExecution
+
+page = Page(name='job_execution_detail_page', base_route='jobs/executions/<uuid:execution_id>')
+
+
+@page.main
+def main_render(request, execution_id):
+	execution = get_object_or_404(JobExecution, pk=execution_id)
+	result = execution.result
+	result_templates = [
+		f'job_execution_detail/partial_{execution.task_name}_result_v{result.version}.html' if result else None,
+		'job_execution_detail/partial_raw_result.html',
+	]
+
+	return render(
+		request,
+		'job_execution_detail/job_execution_detail.html',
+		{
+			'execution': execution,
+			'arguments': json.dumps(execution.args_kwargs, indent=2),
+			'result': result,
+			'raw_result': json.dumps(execution.return_value, indent=2),
+			'result_templates': list(filter(None, result_templates)),
+			'logs': execution.logs.all(),
+			'quick_links': [quick_link('Go to all job executions', 'job_execution_list_page.main_render')],
+		},
+	)

@@ -63,4 +63,6 @@ urlpatterns = [
 	*pages.flashcard_upsert.page.get_urls(),
 	*pages.flashcard_list.page.get_urls(),
 	*pages.flashcard_review.page.get_urls(),
+	*pages.job_execution_list.page.get_urls(),
+	*pages.job_execution_detail.page.get_urls(),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

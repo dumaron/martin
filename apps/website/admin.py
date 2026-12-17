@@ -1,6 +1,8 @@
 from datetime import datetime
 
 from django.contrib import admin
+from django_tasks_db.admin import DBTaskResultAdmin
+from django_tasks_db.models import DBTaskResult
 
 from core.models import (
 	BankAccount,
@@ -14,6 +16,8 @@ from core.models import (
 	Flashcard,
 	FlashcardReview,
 	Inbox,
+	JobExecution,
+	JobExecutionLog,
 	Memory,
 	Project,
 	ProjectUpdate,
@@ -134,3 +138,23 @@ admin.site.register(Flashcard, FlashcardAdmin)
 admin.site.register(FlashcardReview, FlashcardReviewAdmin)
 admin.site.register(ProjectUpdate)
 admin.site.register(BankTransactionDescriptionHint)
+
+
+class JobExecutionLogInline(admin.TabularInline):
+	model = JobExecutionLog
+	extra = 0
+	can_delete = False
+	readonly_fields = ['created_at', 'level', 'message']
+
+	def has_add_permission(self, request, obj=None):
+		return False
+
+
+class JobExecutionAdmin(DBTaskResultAdmin):
+	list_display = ['task_name', 'status', 'return_value', 'enqueued_at', 'started_at', 'finished_at']
+	list_filter = ['status', 'task_path']
+	inlines = [JobExecutionLogInline]
+
+
+admin.site.unregister(DBTaskResult)
+admin.site.register(JobExecution, JobExecutionAdmin)

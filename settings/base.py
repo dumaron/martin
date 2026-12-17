@@ -29,8 +29,10 @@ INSTALLED_APPS = [
 	'django_htmx',
 	'django_tables2',
 	'taggit',
+	'django_tasks_db',
 	'core',
 	'apps.website',
+	'apps.jobs',
 ]
 
 MIDDLEWARE = [
@@ -123,6 +125,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'auth.User'
 
 TEST_RUNNER = 'settings.test_runner.ColocatedTestRunner'
+
+
+TASKS = {'default': {'BACKEND': 'django_tasks_db.DatabaseBackend'}}
+
+LOGGING = {
+	'version': 1,
+	'disable_existing_loggers': False,
+	'handlers': {
+		'job_execution_log': {'class': 'core.utils.job_execution_log_handler.JobExecutionLogHandler'},
+	},
+	'loggers': {
+		'core.jobs': {'handlers': ['job_execution_log'], 'level': 'INFO'},
+	},
+}
 
 
 # YNAB
