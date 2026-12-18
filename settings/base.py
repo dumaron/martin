@@ -126,18 +126,7 @@ AUTH_USER_MODEL = 'auth.User'
 TEST_RUNNER = 'settings.test_runner.ColocatedTestRunner'
 
 
-TASKS = {'default': {'BACKEND': 'core.jobs.backend.JobBackend'}}
-
-LOGGING = {
-	'version': 1,
-	'disable_existing_loggers': False,
-	'handlers': {
-		'job_execution_log': {'class': 'core.utils.job_execution_log_handler.JobExecutionLogHandler'},
-	},
-	'loggers': {
-		'core.jobs': {'handlers': ['job_execution_log'], 'level': 'INFO'},
-	},
-}
+TASKS = {'default': {'BACKEND': 'apps.jobs.backend.JobBackend'}}
 
 
 # YNAB

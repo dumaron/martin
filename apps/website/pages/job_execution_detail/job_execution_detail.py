@@ -2,6 +2,7 @@ import json
 
 from django.shortcuts import get_object_or_404, render
 
+from apps.jobs.jobs import parse_execution_result
 from apps.website.components.quick_links import quick_link
 from apps.website.pages.page import Page
 from core.models import JobExecution
@@ -12,7 +13,7 @@ page = Page(name='job_execution_detail_page', base_route='jobs/executions/<int:e
 @page.main
 def main_render(request, execution_id):
 	execution = get_object_or_404(JobExecution, pk=execution_id)
-	result = execution.result
+	result = parse_execution_result(execution)
 	result_templates = [
 		f'job_execution_detail/partial_{execution.job_name}_result_v{result.version}.html' if result else None,
 		'job_execution_detail/partial_raw_result.html',

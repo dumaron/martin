@@ -28,11 +28,3 @@ class JobExecution(models.Model):
 		if self.started_at is None or self.finished_at is None:
 			return None
 		return (self.finished_at - self.started_at).total_seconds()
-
-	@property
-	def result(self):
-		from core.jobs import JOBS
-
-		if self.status != TaskResultStatus.SUCCESSFUL or self.job_name not in JOBS:
-			return None
-		return JOBS[self.job_name].parse_result(self.return_value)

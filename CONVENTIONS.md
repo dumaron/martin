@@ -10,7 +10,7 @@ More precisely:
 2. All the presentation logic is in the `apps` folder
 3. The website is in the `apps/website` folder
 4. The code relative to the Telegram bot is in the `apps/telegram` folder
-5. The jobs app, which runs background jobs on its own, is in the `apps/jobs` folder: its `crontab` enqueues the jobs defined in `core/jobs`, and `manage.py run_jobs` executes them
+5. The jobs app, which runs background jobs on its own, is in the `apps/jobs` folder: its jobs live in `apps/jobs/jobs`, its `crontab` enqueues them and `manage.py run_jobs` executes them
 
 ## Page abstraction for views
 

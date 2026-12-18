@@ -4,13 +4,13 @@ from traceback import format_exc
 
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
-from django.tasks import TaskResultStatus
+from django.tasks import TaskContext, TaskResultStatus
 from django.utils import timezone
 from django.utils.json import normalize_json
 from django.utils.module_loading import import_string
 
+from apps.jobs.backend import to_task_result
 from core.models import JobExecution
-from core.utils.job_execution_log_handler import current_execution_id
 
 logger = logging.getLogger(__name__)
 
@@ -38,17 +38,18 @@ def claim_next_execution() -> JobExecution | None:
 
 
 def run(execution: JobExecution) -> None:
-	token = current_execution_id.set(execution.id)
 	try:
-		return_value = import_string(execution.job_path).call(*execution.args, **execution.kwargs)
+		task = import_string(execution.job_path)
+		args = execution.args
+		if task.takes_context:
+			args = [TaskContext(task_result=to_task_result(task, execution, task.backend)), *args]
+		return_value = task.call(*args, **execution.kwargs)
 		execution.return_value = normalize_json(return_value)
 		execution.status = TaskResultStatus.SUCCESSFUL
 	except Exception:
 		logger.exception('Job %s (execution %s) failed', execution.job_path, execution.id)
 		execution.status = TaskResultStatus.FAILED
 		execution.traceback = format_exc()
-	finally:
-		current_execution_id.reset(token)
 
 	execution.finished_at = timezone.now()
 	execution.save()

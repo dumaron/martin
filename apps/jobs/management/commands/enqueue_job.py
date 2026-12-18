@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from core.jobs import JOBS
+from apps.jobs.jobs import JOBS
 
 
 class Command(BaseCommand):

@@ -1,13 +1,9 @@
-import logging
 from datetime import datetime
 from typing import Literal
 
-from django.tasks import task
 from django.utils import timezone
 
-from core.jobs.job import JobResult
-
-logger = logging.getLogger(__name__)
+from apps.jobs.job import JobLogger, JobResult, job
 
 
 class HeartbeatResultV1(JobResult):
@@ -18,7 +14,7 @@ class HeartbeatResultV1(JobResult):
 type HeartbeatResult = HeartbeatResultV1
 
 
-@task
-def heartbeat() -> dict:
-	logger.info('Martin is alive')
+@job
+def heartbeat(log: JobLogger) -> dict:
+	log.info('Martin is alive')
 	return HeartbeatResultV1(alive_at=timezone.now()).model_dump(mode='json')
