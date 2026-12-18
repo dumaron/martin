@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
     <h1>Job execution #{{ execution.id }}: {{ execution.job_name }}</h1>
 
     <table class="horizontal">
@@ -70,8 +70,8 @@
     {% else %}
         <p>No logs</p>
     {% endif %}
-</div>
-<div class="secondary-content">
+</article>
+<aside class="sheet-margin">
     {% include "quick_links/partial_quick_links.html" %}
-</div>
+</aside>
 {% endblock %}

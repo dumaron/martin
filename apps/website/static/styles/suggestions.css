@@ -1,18 +1,14 @@
 #suggestions {
-    margin-top: 48px;
-    margin-left: 2rem;
-    flex-shrink: 0;
-
-    > div {
-        width: 400px;
-    }
+    position: static;
+    padding-top: 48px;
 
     > div + div {
         margin-top: 2rem;
     }
 
-    > div.paired-search {
-        width: 520px;
+    .paired-search input[type="search"] {
+        box-sizing: border-box;
+        max-width: 100%;
     }
 
     legend {

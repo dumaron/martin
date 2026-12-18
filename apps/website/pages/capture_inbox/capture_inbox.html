@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
     <h1>Capture New Inbox Item</h1>
 
     {% if creation_success %}
@@ -22,5 +22,5 @@
         </table>
         <button type="submit">Capture Item</button>
     </form>
-</div>
+</article>
 {% endblock %}

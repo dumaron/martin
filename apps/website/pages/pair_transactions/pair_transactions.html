@@ -2,7 +2,7 @@
 {% load pair_transactions %}
 
 {% block content %}
-    <div class="fixed-content">
+    <article class="sheet">
         <h1>Pairing bank transaction #{{ bank_transaction.id }}</h1>
         <table class="horizontal">
             <tbody>
@@ -106,8 +106,8 @@
             <input type="hidden" name="redirect-to" value="{% url 'pair_transactions_page.main_render' kind=kind %}"/>
             <button type="submit">Snooze</button>
         </form>
-    </div>
-    <div id="suggestions">
+    </article>
+    <aside id="suggestions" class="sheet-margin">
     {% for potential_duplicate, potential_duplicate_highlighted in potential_duplicates %}
         {% include "pair_transactions/potential_duplicate_warning.html" with potential_duplicate=potential_duplicate potential_duplicate_highlighted=potential_duplicate_highlighted target_bank_transaction=bank_transaction %}
     {% endfor %}
@@ -141,5 +141,5 @@
                hx-target="#paired-transactions-search-results"/>
         <div id="paired-transactions-search-results"></div>
     </div>
-    </div>
+    </aside>
 {% endblock %}

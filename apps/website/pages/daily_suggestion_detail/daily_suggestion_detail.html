@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <div class="fixed-content">
+    <article class="sheet">
         <h1>Daily suggestions for {{ date }}</h1>
 
         {% if is_in_the_past %}
@@ -23,8 +23,8 @@
             <a href="{% url 'daily_suggestion_detail_page.actions.daily_suggestion_pdf' date=date %}">Download PDF</a>
         </div>
         {% endif %}
-    </div>
-    <div id="suggestions">
+    </article>
+    <aside id="suggestions" class="sheet-margin">
     {% if active_recurring_suggestions %}
         <div id="recurring-section">
             <div class="title">Recurring suggestions</div>
@@ -75,7 +75,7 @@
             <button type="button" id="add-tasks-btn" disabled onclick="addSelectedTasks()">Add selected</button>
         </div>
     {% endif %}
-    </div>
+    </aside>
     <script type="text/javascript">
         /*
         Here we break with the hypermedia philosophy.

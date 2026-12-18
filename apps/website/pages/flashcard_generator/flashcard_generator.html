@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>{% if generator %}Edit generator{% else %}New generator{% endif %}</h1>
 	<p>
 		A generator makes a flashcard for each result of its query, filling the <code>$variables</code> of the
@@ -58,5 +58,5 @@
 	{% else %}
 		<p>No generators yet.</p>
 	{% endif %}
-</div>
+</article>
 {% endblock %}

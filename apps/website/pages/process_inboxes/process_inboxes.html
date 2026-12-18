@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div class="fixed-content">
+    <article class="sheet">
         <h1>Processing inbox</h1>
 
         {%  if inbox %}
@@ -38,5 +38,5 @@
             <pre>No inbox to process.</pre>
         {% endif %}
 
-    </div>
+    </article>
 {% endblock %}

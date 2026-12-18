@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>{% if flashcard.generated_at %}Flashcard{% elif flashcard %}Edit Flashcard{% else %}Create New Flashcard{% endif %}</h1>
 
 	{% if flashcard.generated_at %}
@@ -109,5 +109,5 @@
 			</form>
 		{% endif %}
 	{% endif %}
-</div>
+</article>
 {% endblock %}

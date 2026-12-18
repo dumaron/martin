@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>Create New Event</h1>
 
 	<form method="post" action="{% url 'event_create_page.actions.create_event' %}">
@@ -52,5 +52,5 @@
 		<button type="submit">Create Event</button>
 		<a href="{% url 'event_list_page.main_render' %}" class="spaced-left">Back to list</a>
 	</form>
-</div>
+</article>
 {% endblock %}

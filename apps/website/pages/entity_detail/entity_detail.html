@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>{{ entity }}</h1>
 
 	{% if not has_facts %}
@@ -69,5 +69,5 @@
 	{% endif %}
 
 	<a href="{% url 'entity_list_page.main_render' %}">Back to entities</a>
-</div>
+</article>
 {% endblock %}

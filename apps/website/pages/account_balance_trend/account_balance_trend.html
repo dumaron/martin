@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<div class="full-content">
+<article class="wide">
     <h1>Account balance trend</h1>
 
     <div class="page-intro">
@@ -57,5 +57,5 @@
     {% elif form.is_valid %}
         <p>No bank export carries a balance for these accounts yet: import one to see the trend.</p>
     {% endif %}
-</div>
+</article>
 {% endblock %}

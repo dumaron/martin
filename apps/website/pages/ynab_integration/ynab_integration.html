@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<main>
+<article class="sheet">
     <h1>YNAB synchronizations</h1>
     <h2>Partial transactions sync</h2>
     <p>
@@ -29,5 +29,5 @@
         {% csrf_token %}
         <button type="submit">Category sync</button>
     </form>
-</main>
+</article>
 {% endblock %}

@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
+<article class="sheet">
 <form action="{% url 'ynab_integration_page.actions.sync' %}" method="post">
     <fieldset>
         <legend>Actions</legend>
@@ -8,7 +9,6 @@
     </fieldset>
     {% csrf_token %}
 </form>
-<main id="pairing-v2">
-    No expense to check! Yay!
-</main>
+<p>No expense to check! Yay!</p>
+</article>
 {% endblock %}

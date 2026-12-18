@@ -2,7 +2,7 @@
 {% load django_tables2 %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>{{ document.name }}</h1>
 
 	<table class="horizontal">
@@ -101,5 +101,5 @@
         {% endif %}
     {% endfor %}
     {% endif %}
-</div>
+</article>
 {% endblock %}
