@@ -27,7 +27,7 @@
     </ul>
 
 
-    {% with children=project.get_children %}
+    {% with children=project.children %}
         <ul class="project-children" id="project-children-{{ project.id }}">
         {% for child in children %}
             {% include "partials/project_tree_item.html" with project=child %}
