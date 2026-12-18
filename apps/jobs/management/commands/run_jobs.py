@@ -10,6 +10,7 @@ from django.utils.json import normalize_json
 from django.utils.module_loading import import_string
 
 from apps.jobs.backend import to_task_result
+from apps.jobs.job import JobLogger
 from core.models import JobExecution
 
 logger = logging.getLogger(__name__)
@@ -46,8 +47,9 @@ def run(execution: JobExecution) -> None:
 		return_value = task.call(*args, **execution.kwargs)
 		execution.return_value = normalize_json(return_value)
 		execution.status = TaskResultStatus.SUCCESSFUL
-	except Exception:
+	except Exception as error:
 		logger.exception('Job %s (execution %s) failed', execution.job_path, execution.id)
+		JobLogger(execution.id, execution.job_name).error(f'Failed with {type(error).__name__}: {error}')
 		execution.status = TaskResultStatus.FAILED
 		execution.traceback = format_exc()
 

@@ -14,8 +14,9 @@ class JobResult(BaseModel):
 
 
 class JobLogger:
-	def __init__(self, execution_id: int):
+	def __init__(self, execution_id: int, job_name: str):
 		self.execution_id = execution_id
+		self.job_name = job_name
 
 	def info(self, message: str) -> None:
 		self._write(JobExecutionLog.Level.INFO, message)
@@ -28,11 +29,12 @@ class JobLogger:
 
 	def _write(self, level: JobExecutionLog.Level, message: str) -> None:
 		JobExecutionLog.objects.create(execution_id=self.execution_id, level=level, message=message)
+		print(f'{self.job_name} #{self.execution_id} {level.label}: {message}', flush=True)
 
 
 def job(func) -> Task:
 	def run(context, *args, **kwargs):
-		return func(JobLogger(int(context.task_result.id)), *args, **kwargs)
+		return func(JobLogger(int(context.task_result.id), func.__name__), *args, **kwargs)
 
 	run.__module__ = func.__module__
 	run.__name__ = func.__name__
