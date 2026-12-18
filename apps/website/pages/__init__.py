@@ -21,6 +21,8 @@ from . import (
 	flashcard_list,
 	flashcard_review,
 	flashcard_upsert,
+	job_execution_detail,
+	job_execution_list,
 	knowledge_playground,
 	knowledge_transaction_upsert,
 	maybe_list,
@@ -72,4 +74,6 @@ __all__ = [
 	'flashcard_list',
 	'flashcard_review',
 	'flashcard_upsert',
+	'job_execution_list',
+	'job_execution_detail',
 ]

@@ -54,6 +54,13 @@ pre {
     background-color: var(--color-background-pre);
 }
 
+pre.code-block {
+    text-transform: none;
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 input[type="text"],
 input[type="email"],
 input[type="password"],

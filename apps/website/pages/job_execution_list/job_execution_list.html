@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load django_tables2 %}
+
+{% block content %}
+    <div class="full-content">
+    <h1>Job executions</h1>
+    {% render_table table %}
+    </div>
+{% endblock %}

@@ -1,0 +1,2 @@
+0 0 2 * * * * cd /code && python scripts/backup_db.py # backups the database every day at 2am
+0 */10 * * * * * cd /code && python manage.py enqueue_job heartbeat
