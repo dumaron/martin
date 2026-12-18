@@ -72,6 +72,26 @@ Casting first (`int(request.POST.get('rating'))`) turns a missing or non-numeric
 
 For anything beyond a couple of fields, use a Django `Form` and return `HttpResponseBadRequest('Invalid form data')` when `form.is_valid()` fails — see `create_ynab_transaction` in `apps/website/pages/pair_transactions/pair_transactions.py`. Object lookups keep using `get_object_or_404`.
 
+## Page layouts
+
+Every page fills its `content` block with one of two layouts, styled in `apps/website/static/styles/layout.css`:
+
+1. **Sheet**: an `<article class="sheet">` of fixed width, the white sheet of paper, optionally followed by an
+   `<aside class="sheet-margin">` holding the blocks that complement it (quick links, notes, suggestions). The
+   space right of the sheet is grey whether the margin has blocks or not, so the page visibly ends there.
+2. **Wide**: a single `<article class="wide">` taking the whole width, for charts and wide tables.
+
+```html
+{% block content %}
+    <article class="sheet">
+        <h1>…</h1>
+    </article>
+    <aside class="sheet-margin">
+        {% include "quick_links/partial_quick_links.html" %}
+    </aside>
+{% endblock %}
+```
+
 ## Components
 
 A piece of UI that is shown in more than one pages does not belong to them, so it lives in
@@ -86,8 +106,8 @@ an action belongs to the page that triggers it, duplicated across pages if need 
 ### Quick links
 
 A page can offer a "Quick links" section: a short list of places worth going next from here. It belongs in
-the right-hand `.secondary-content` column, next to sidebars and suggestion panels, not in the main
-`.fixed-content` flow. The section is one shared partial, so every page that has one looks the same and
+the `aside.sheet-margin` column, next to sidebars and suggestion panels, not in the main
+`article.sheet` flow. The section is one shared partial, so every page that has one looks the same and
 gains new entries by touching only its view.
 
 Build the entries with `quick_link` (`apps/website/components/quick_links/quick_links.py`) and put them in the context under
@@ -108,14 +128,14 @@ def main_render(request, project_id):
 	})
 ```
 
-Then include the partial in the page's secondary column — it reads `quick_links` straight from the context
+Then include the partial in the page's margin — it reads `quick_links` straight from the context
 and renders nothing when the list is missing or empty:
 
 ```html
-    </div>
-    <div class="secondary-content">
+    </article>
+    <aside class="sheet-margin">
         {% include "quick_links/partial_quick_links.html" %}
-    </div>
+    </aside>
 {% endblock %}
 ```
 

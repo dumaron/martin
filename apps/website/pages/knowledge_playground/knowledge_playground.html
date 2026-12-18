@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>Playground</h1>
 
 	<form method="get" action="{% url 'knowledge_playground_page.main_render' %}">
@@ -33,7 +33,7 @@
 						<td>
 							<a href="{{ row_graph_url }}?query={{ query|urlencode }}&amp;row={{ forloop.counter0 }}"
 								hx-get="{{ row_graph_url }}?query={{ query|urlencode }}&amp;row={{ forloop.counter0 }}"
-								hx-target=".secondary-content"
+								hx-target=".sheet-margin"
 								hx-swap="innerHTML">preview</a>
 						</td>
 					</tr>
@@ -43,6 +43,6 @@
 	{% elif has_run %}
 		<p>No results.</p>
 	{% endif %}
-</div>
-<div class="secondary-content"></div>
+</article>
+<aside class="sheet-margin"></aside>
 {% endblock %}

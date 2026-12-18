@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<main>
+<article class="sheet">
     <h1>Import file from bank export</h1>
     <form action="{% url 'bank_export_import_page.actions.import_bank_export' %}" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form }}
         <input type="submit" value="Import">
     </form>
-</main>
+</article>
 {% endblock %}

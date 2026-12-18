@@ -15,7 +15,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>Review draft</h1>
 
 	{% if transaction.description %}
@@ -105,5 +105,5 @@
 			<a href="{% url 'knowledge_transaction_upsert_page.main_render' transaction_id=transaction.id %}" class="spaced-left">Edit draft</a>
 		</div>
 	{% endif %}
-</div>
+</article>
 {% endblock %}

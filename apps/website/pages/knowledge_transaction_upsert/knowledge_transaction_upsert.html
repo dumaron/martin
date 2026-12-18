@@ -58,7 +58,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>{% if transaction %}Edit{% else %}Add{% endif %} knowledge transaction</h1>
 
 	{% if transaction %}
@@ -139,10 +139,11 @@
 		hx-include="#staged-facts, #staged-retractions"
 		hx-trigger="load, htmx:afterSettle from:#transaction-form, staged-change from:#transaction-form">
 	</div>
-</div>
+</article>
 
-<div>
+<aside class="sheet-margin">
 	{% if draft_transactions %}
+	<section>
 		<h2>Pending drafts</h2>
 		<p class="hint">Saved batches not applied yet — review one to apply, edit or discard it.</p>
 		<ul>
@@ -161,8 +162,10 @@
 				</li>
 			{% endfor %}
 		</ul>
+	</section>
 	{% endif %}
 
+	<section>
 		<h2>Facts to add</h2>
 		<form
 			class="fact-row"
@@ -175,7 +178,9 @@
 			{{ form.object }}
 			<button type="submit">Stage fact</button>
 		</form>
+	</section>
 
+	<section>
 		<h2>Facts to retract (optional)</h2>
 		<p class="hint">Select existing facts to remove. They stop being current once you apply this batch.</p>
 		<div class="retraction-search-row">
@@ -203,5 +208,6 @@
 			<span id="retraction-search-status" aria-live="polite" hidden></span>
 		</div>
 		<div id="retractions-search-results"></div>
-</div>
+	</section>
+</aside>
 {% endblock %}

@@ -1,7 +1,7 @@
 <li class="project-item">
     <div class="project-info">
         <a hx-get="{% url 'project_work_tree_page.partials.project_detail' project.id %}"
-           hx-target=".secondary-content"
+           hx-target=".sheet-margin"
            hx-swap="innerHTML">{{ project.title }}</a>
         <a href="{% url 'project_work_tree_page.partials.add_subproject_form' project.id %}"
            hx-get="{% url 'project_work_tree_page.partials.add_subproject_form' project.id %}"
@@ -14,7 +14,7 @@
         <li class="task-item">
             <input type="checkbox" name="task_ids" value="{{ task.id }}" />
             <a hx-get="{% url 'project_work_tree_page.partials.task_detail' task.id %}"
-               hx-target=".secondary-content"
+               hx-target=".sheet-margin"
                hx-swap="innerHTML">{{ task.description }}</a>
         </li>
     {% endfor %}

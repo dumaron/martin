@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
     <h1>Someday / Maybe</h1>
 
     <div id="add-maybe-area" class="spaced-bottom">
@@ -30,7 +30,7 @@
         <button type="submit" disabled>Promote to project</button>
         <button type="submit" formaction="{% url 'maybe_list_page.actions.dismiss' %}" disabled>Dismiss</button>
     </form>
-</div>
+</article>
 
 <script>
 document.querySelector('#promote-form').addEventListener('change', function() {

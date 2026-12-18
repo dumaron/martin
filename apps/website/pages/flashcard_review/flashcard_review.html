@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
 	<h1>Review</h1>
 
 	{% if flashcard %}
@@ -41,5 +41,5 @@
 
 		<p><a href="{% url 'flashcard_upsert_page.main_render' %}">Add a flashcard</a></p>
 	{% endif %}
-</div>
+</article>
 {% endblock %}

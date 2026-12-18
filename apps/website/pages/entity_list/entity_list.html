@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
+<article class="sheet">
     <h1>Entities</h1>
 
     {% if entities %}
@@ -13,5 +13,5 @@
     {% else %}
         <p>No entities yet. An entity exists as soon as a fact mentions it.</p>
     {% endif %}
-</div>
+</article>
 {% endblock %}
