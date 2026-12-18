@@ -2,6 +2,7 @@ from django import forms
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Flashcard
 
@@ -20,6 +21,17 @@ class FlashcardForm(forms.ModelForm):
 		self.fields['tags'].required = False
 
 
+def _header(flashcard):
+	if flashcard and flashcard.generated_at:
+		title = 'Flashcard'
+	elif flashcard:
+		title = 'Edit flashcard'
+	else:
+		title = 'Add flashcard'
+
+	return page_header(title, links=[connected('List', 'All flashcards', 'flashcard_list_page.main_render')])
+
+
 page = Page(name='flashcard_upsert_page', base_route='knowledge/flashcards')
 
 
@@ -31,7 +43,11 @@ def _flashcard_or_none(flashcard_id):
 def main_render(request, flashcard_id=None):
 	flashcard = _flashcard_or_none(flashcard_id)
 	form = FlashcardForm(instance=flashcard)
-	return render(request, 'flashcard_upsert/flashcard_upsert.html', {'flashcard': flashcard, 'form': form})
+	return render(
+		request,
+		'flashcard_upsert/flashcard_upsert.html',
+		{'flashcard': flashcard, 'form': form, 'page_header': _header(flashcard)},
+	)
 
 
 @page.action('<int?:flashcard_id>/save')
@@ -44,7 +60,11 @@ def save_flashcard(request, flashcard_id=None):
 		form.save()
 		return redirect('flashcard_list_page.main_render')
 	else:
-		return render(request, 'flashcard_upsert/flashcard_upsert.html', {'flashcard': flashcard, 'form': form})
+		return render(
+			request,
+			'flashcard_upsert/flashcard_upsert.html',
+			{'flashcard': flashcard, 'form': form, 'page_header': _header(flashcard)},
+		)
 
 
 @page.action('<int:flashcard_id>/delete')

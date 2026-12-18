@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from toolz import groupby
 
-from apps.website.components.quick_links import quick_link
+from apps.website.components.page_header import action, page_header
 from apps.website.pages.page import Page
 from core.models import Project, Task
 
@@ -26,7 +26,14 @@ def main_render(request):
 	return render(
 		request,
 		'project_work_tree/project_work_tree.html',
-		{'root_projects': root_projects, 'orphan_tasks': orphan_tasks},
+		{
+			'root_projects': root_projects,
+			'orphan_tasks': orphan_tasks,
+			'page_header': page_header(
+				'Project work tree',
+				actions=[action('Add root project', 'add', 'project_create_page.main_render')],
+			),
+		},
 	)
 
 
@@ -92,9 +99,6 @@ def project_detail(request, project_id):
 			'project': project,
 			'updates': project.updates.all(),
 			'status_choices': Project.STATUS_CHOICES,
-			'quick_links': [
-				quick_link('Open full project page', 'project_detail_page.main_render', project.id),
-			],
 		},
 	)
 

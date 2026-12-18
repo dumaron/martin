@@ -77,17 +77,17 @@ For anything beyond a couple of fields, use a Django `Form` and return `HttpResp
 Every page fills its `content` block with one of two layouts, styled in `apps/website/static/styles/layout.css`:
 
 1. **Sheet**: an `<article class="sheet">` of fixed width, the white sheet of paper, optionally followed by an
-   `<aside class="sheet-margin">` holding the blocks that complement it (quick links, notes, suggestions). The
+   `<aside class="sheet-margin">` holding the blocks that complement it (notes, suggestions). The
    space right of the sheet is grey whether the margin has blocks or not, so the page visibly ends there.
 2. **Wide**: a single `<article class="wide">` taking the whole width, for charts and wide tables.
 
 ```html
 {% block content %}
     <article class="sheet">
-        <h1>…</h1>
+        {% include "page_header/partial_page_header.html" %}
     </article>
     <aside class="sheet-margin">
-        {% include "quick_links/partial_quick_links.html" %}
+        …
     </aside>
 {% endblock %}
 ```
@@ -103,39 +103,44 @@ other stylesheet.
 A component is markup plus the helper a view uses to build its context. It registers no routes of its own:
 an action belongs to the page that triggers it, duplicated across pages if need be.
 
-### Quick links
+### Page header
 
-A page can offer a "Quick links" section: a short list of places worth going next from here. It belongs in
-the `aside.sheet-margin` column, next to sidebars and suggestion panels, not in the main
-`article.sheet` flow. The section is one shared partial, so every page that has one looks the same and
-gains new entries by touching only its view.
+A page opens with a header: its title, the pages connected to it, and its actions. Martin's pages form a graph
+rather than a tree, so the header shows no breadcrumbs: a bank file import is connected both to the list of all
+imports and to its bank account, and neither is its parent. Each connected page has a `kind` (`List`,
+`Parent project`, `Bank account`…), and links of the same kind are shown together under one small grey label.
 
-Build the entries with `quick_link` (`apps/website/components/quick_links/quick_links.py`) and put them in the context under
-`quick_links`:
+The last group, "Actions", holds the pages that create or edit something: "Add X" on a list, "Edit X" on a
+detail. They are plain links like the others, told apart by a red icon (`add`, `edit` or `upload`). Creation
+pages are reached from these actions, not from the sidebar.
+
+Build the header in the view with `page_header`, `connected` and `action`
+(`apps/website/components/page_header/page_header.py`) and put it in the context under `page_header`:
 
 ```python
-from apps.website.components.quick_links import quick_link
+from apps.website.components.page_header import action, connected, page_header
 
 @page.main
-def main_render(request, project_id):
+def main_render(request, bank_file_import_id):
 	...
-	return render(request, 'project_detail/project_detail.html', {
+	return render(request, 'bank_file_import_detail/bank_file_import_detail.html', {
 		...,
-		'quick_links': [
-			quick_link('Add another root project', 'project_create_page.main_render'),
-			quick_link('Go to project work tree', 'project_work_tree_page.main_render'),
-		],
+		'page_header': page_header(
+			f'Bank file import #{bank_file_import.id}',
+			links=[connected('List', 'All bank imports', 'bank_file_import_list_page.main_render')],
+			actions=[action('Import another file', 'upload', 'bank_export_import_page.main_render')],
+		),
 	})
 ```
 
-Then include the partial in the page's margin — it reads `quick_links` straight from the context
-and renders nothing when the list is missing or empty:
+Then include the partial at the top of the article, in place of the `<h1>`, in both the sheet and the wide layout:
 
 ```html
+{% block content %}
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
+        …
     </article>
-    <aside class="sheet-margin">
-        {% include "quick_links/partial_quick_links.html" %}
-    </aside>
 {% endblock %}
 ```
 

@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Someday / Maybe</h1>
+    {% include "page_header/partial_page_header.html" %}
 
     <div id="add-maybe-area" class="spaced-bottom">
         <a href="{% url 'maybe_list_page.partials.add_form' %}"

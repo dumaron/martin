@@ -1,6 +1,7 @@
 import django_tables2 as tables
 from django.shortcuts import render
 
+from apps.website.components.page_header import action, connected, page_header
 from apps.website.pages.page import Page
 from core.models import BankTransaction
 
@@ -27,4 +28,15 @@ def main_render(request):
 		BankTransaction.objects.select_related('file_import__bank_account').order_by('-date')
 	)
 	tables.RequestConfig(request).configure(table)
-	return render(request, 'bank_transaction_list/bank_transaction_list.html', {'table': table})
+	return render(
+		request,
+		'bank_transaction_list/bank_transaction_list.html',
+		{
+			'table': table,
+			'page_header': page_header(
+				'Bank transactions',
+				links=[connected('List', 'Bank imports', 'bank_file_import_list_page.main_render')],
+				actions=[action('Import bank file', 'upload', 'bank_export_import_page.main_render')],
+			),
+		},
+	)

@@ -11,7 +11,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>Review</h1>
+	{% include "page_header/partial_page_header.html" %}
 
 	{% if flashcard %}
 		<p class="spaced-bottom">{{ due_count }} card{{ due_count|pluralize }} due</p>

@@ -3,6 +3,7 @@ import datetime
 
 from django.shortcuts import render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import DailySuggestion
 
@@ -56,5 +57,12 @@ def main_render(request):
 			'tomorrow': tomorrow,
 			'days_in_month': days_in_month,
 			'previous_entries_matrix': sorted_entries,
+			'page_header': page_header(
+				'Daily suggestions',
+				links=[
+					connected('Day', 'Today', 'daily_suggestion_detail_page.main_render', date=today),
+					connected('Day', 'Tomorrow', 'daily_suggestion_detail_page.main_render', date=tomorrow),
+				],
+			),
 		},
 	)

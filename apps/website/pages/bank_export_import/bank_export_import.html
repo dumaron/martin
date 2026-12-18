@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Import file from bank export</h1>
+    {% include "page_header/partial_page_header.html" %}
     <form action="{% url 'bank_export_import_page.actions.import_bank_export' %}" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form }}

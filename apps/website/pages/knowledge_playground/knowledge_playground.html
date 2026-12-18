@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>Playground</h1>
+	{% include "page_header/partial_page_header.html" %}
 
 	<form method="get" action="{% url 'knowledge_playground_page.main_render' %}">
 		<textarea name="query" rows="8" cols="80" placeholder="$p, first_name, $fn&#10;$p, ?wrote, $b&#10;$b, ?name, $title">{{ query }}</textarea>

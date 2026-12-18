@@ -2,7 +2,7 @@
 
 {% block content %}
     <article class="sheet">
-        <h1>Project #{{ project.id }}: {{ project.title }}</h1>
+        {% include "page_header/partial_page_header.html" %}
         
         <table class="horizontal">
             <tbody>
@@ -68,8 +68,6 @@
         </form>
     </article>
     <aside class="sheet-margin">
-        {% include "quick_links/partial_quick_links.html" %}
-
         <section>
             <h2>Notes</h2>
             {% include "project_detail/partial_project_notes.html" with project=project %}

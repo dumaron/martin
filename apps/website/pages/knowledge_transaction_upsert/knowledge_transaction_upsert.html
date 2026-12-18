@@ -59,7 +59,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>{% if transaction %}Edit{% else %}Add{% endif %} knowledge transaction</h1>
+	{% include "page_header/partial_page_header.html" %}
 
 	{% if transaction %}
 		{% url 'knowledge_transaction_upsert_page.actions.save_hkm_transaction' transaction_id=transaction.id as save_url %}

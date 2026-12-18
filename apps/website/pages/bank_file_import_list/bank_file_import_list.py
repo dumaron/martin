@@ -2,6 +2,7 @@ import django_tables2 as tables
 from django.db.models import Count
 from django.shortcuts import render
 
+from apps.website.components.page_header import action, connected, page_header
 from apps.website.pages.page import Page
 from core.models import BankFileImport
 
@@ -29,4 +30,15 @@ def main_render(request):
 		BankFileImport.objects.annotate(transaction_count=Count('banktransaction')).order_by('-import_date')
 	)
 	tables.RequestConfig(request).configure(table)
-	return render(request, 'bank_file_import_list/bank_file_import_list.html', {'table': table})
+	return render(
+		request,
+		'bank_file_import_list/bank_file_import_list.html',
+		{
+			'table': table,
+			'page_header': page_header(
+				'Bank imports',
+				links=[connected('List', 'Bank transactions', 'bank_transaction_list_page.main_render')],
+				actions=[action('Import bank file', 'upload', 'bank_export_import_page.main_render')],
+			),
+		},
+	)

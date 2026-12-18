@@ -7,6 +7,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.website.components.knowledge_graph import review_graph
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.hkm.models import CurrentFact, Fact, Transaction
@@ -98,6 +99,18 @@ class FactForm(forms.Form):
 	)
 
 
+def _header(transaction):
+	review_links = (
+		[connected('Draft', 'Review draft', 'fact_review_page.main_render', transaction_id=transaction.id)]
+		if transaction
+		else []
+	)
+	return page_header(
+		'Edit knowledge transaction' if transaction else 'Add knowledge transaction',
+		links=[connected('List', 'Entities', 'entity_list_page.main_render'), *review_links],
+	)
+
+
 page = Page(name='knowledge_transaction_upsert_page', base_route='knowledge/transactions')
 
 
@@ -129,6 +142,7 @@ def main_render(request: HttpRequest, transaction_id: int | None = None) -> Http
 		'description': (transaction.description or '') if transaction else '',
 		'transaction': transaction,
 		'entity_options': hkm.get_all_entities(),
+		'page_header': _header(transaction),
 		'predicate_options': hkm.get_used_predicates(),
 		'staged_facts': staged_facts,
 		'staged_retractions': staged_retractions,
@@ -258,6 +272,7 @@ def save_hkm_transaction(request: HttpRequest, transaction_id: int | None = None
 		'form_error': error,
 		'transaction': transaction,
 		'entity_options': hkm.get_all_entities(),
+		'page_header': _header(transaction),
 		'predicate_options': hkm.get_used_predicates(),
 		'staged_retractions': staged_retractions,
 		'draft_transactions': (),

@@ -5,6 +5,7 @@ from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.shortcuts import redirect, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import BankFileImport
 from core.models.bank_file_import import BANK_EXPORTS
@@ -56,6 +57,16 @@ class BankFileImportForm(forms.Form):
 		)
 
 
+def _header():
+	return page_header(
+		'Import bank file',
+		links=[
+			connected('List', 'Bank imports', 'bank_file_import_list_page.main_render'),
+			connected('List', 'Bank transactions', 'bank_transaction_list_page.main_render'),
+		],
+	)
+
+
 page = Page(name='bank_export_import_page', base_route='pages/import-bank-export')
 
 
@@ -65,7 +76,9 @@ def main_render(request):
 	Page to allow importing bank exports from banks (Fineco, Credem)
 	"""
 	form = BankFileImportForm()
-	return render(request, 'bank_export_import/bank_export_import.html', {'form': form})
+	return render(
+		request, 'bank_export_import/bank_export_import.html', {'form': form, 'page_header': _header()}
+	)
 
 
 @page.action('import')
@@ -79,4 +92,6 @@ def import_bank_export(request):
 		bank_file_import = BankFileImportForm.persist(form.cleaned_data)
 		return redirect('bank_file_import_detail_page.main_render', bank_file_import_id=bank_file_import.id)
 	else:
-		return render(request, 'bank_export_import/bank_export_import.html', {'form': form})
+		return render(
+			request, 'bank_export_import/bank_export_import.html', {'form': form, 'page_header': _header()}
+		)

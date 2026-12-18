@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django_htmx.http import HttpResponseClientRefresh
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from apps.website.utils import highlight_text_differences
 from core.models import BankTransaction, BankTransactionDescriptionHint, YnabCategory, YnabTransaction
@@ -103,6 +104,13 @@ def split_on_matches(text, query):
 	)
 
 
+def _other_pairing_link(kind):
+	other_kind = 'shared' if kind == 'personal' else 'personal'
+	return connected(
+		'Pairing', f'{other_kind.capitalize()} account', 'pair_transactions_page.main_render', kind=other_kind
+	)
+
+
 page = Page(name='pair_transactions_page', base_route='flows/pair-transactions')
 
 
@@ -131,7 +139,11 @@ def main_render(request, kind):
 	)
 
 	if first_unpaired_bank_transaction is None:
-		return render(request, 'pair_transactions/pairing_empty.html', {})
+		return render(
+			request,
+			'pair_transactions/pairing_empty.html',
+			{'page_header': page_header(f'Transactions pairing: {kind} account', links=[_other_pairing_link(kind)])},
+		)
 
 	#
 	amount_window = get_pairing_amount_window(first_unpaired_bank_transaction.amount)
@@ -171,6 +183,24 @@ def main_render(request, kind):
 				budget_id=budget_id, initial={'bank_transaction_id': first_unpaired_bank_transaction.id}
 			),
 			'potential_duplicates': potential_duplicates,
+			'page_header': page_header(
+				f'Pairing bank transaction #{first_unpaired_bank_transaction.id}',
+				links=[
+					connected(
+						'Bank transaction',
+						f'#{first_unpaired_bank_transaction.id}',
+						'bank_transaction_detail_page.main_render',
+						first_unpaired_bank_transaction.id,
+					),
+					connected(
+						'Bank file import',
+						f'#{first_unpaired_bank_transaction.file_import.id}',
+						'bank_file_import_detail_page.main_render',
+						first_unpaired_bank_transaction.file_import.id,
+					),
+					_other_pairing_link(kind),
+				],
+			),
 		},
 	)
 

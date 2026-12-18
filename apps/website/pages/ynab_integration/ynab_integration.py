@@ -1,6 +1,7 @@
 from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.mutations import sync_ynab_categories, sync_ynab_transactions
 from settings import YNAB_PERSONAL_BUDGET_ID, YNAB_SHARED_BUDGET_ID
@@ -13,7 +14,19 @@ def main_render(request):
 	"""
 	Shows a list of possible operations to sync local database with YNAB APIs
 	"""
-	return render(request, 'ynab_integration/ynab_integration.html', {})
+	return render(
+		request,
+		'ynab_integration/ynab_integration.html',
+		{
+			'page_header': page_header(
+				'YNAB synchronizations',
+				links=[
+					connected('Pairing', 'Personal account', 'pair_transactions_page.main_render', kind='personal'),
+					connected('Pairing', 'Shared account', 'pair_transactions_page.main_render', kind='shared'),
+				],
+			)
+		},
+	)
 
 
 @page.action('synchronize-categories')

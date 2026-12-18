@@ -3,11 +3,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>Events</h1>
-
-	<div class="spaced-bottom">
-		<a href="{% url 'event_create_page.main_render' %}">Create New Event</a>
-	</div>
+	{% include "page_header/partial_page_header.html" %}
 
 	{% render_table table %}
 </article>

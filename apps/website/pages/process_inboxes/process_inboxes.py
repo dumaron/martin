@@ -2,6 +2,7 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from apps.website.components.page_header import action, connected, page_header
 from apps.website.pages.page import Page
 from core.models import Inbox, Project
 
@@ -15,7 +16,19 @@ def main_render(request):
 	oldest_inbox = Inbox.objects.filter(processed_at__isnull=True).order_by('created_at').first()
 	projects = Project.objects.filter(status='active')
 
-	return render(request, 'process_inboxes/process_inboxes.html', {'inbox': oldest_inbox, 'projects': projects})
+	return render(
+		request,
+		'process_inboxes/process_inboxes.html',
+		{
+			'inbox': oldest_inbox,
+			'projects': projects,
+			'page_header': page_header(
+				'Processing inbox',
+				links=[connected('List', 'Project work tree', 'project_work_tree_page.main_render')],
+				actions=[action('Capture inbox item', 'add', 'capture_inbox_page.main_render')],
+			),
+		},
+	)
 
 
 @page.action('process-inbox')

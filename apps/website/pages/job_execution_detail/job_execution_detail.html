@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Job execution #{{ execution.id }}: {{ execution.job_name }}</h1>
+    {% include "page_header/partial_page_header.html" %}
 
     <table class="horizontal">
         <tbody>
@@ -71,7 +71,4 @@
         <p>No logs</p>
     {% endif %}
 </article>
-<aside class="sheet-margin">
-    {% include "quick_links/partial_quick_links.html" %}
-</aside>
 {% endblock %}

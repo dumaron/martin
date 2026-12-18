@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>{% if flashcard.generated_at %}Flashcard{% elif flashcard %}Edit Flashcard{% else %}Create New Flashcard{% endif %}</h1>
+	{% include "page_header/partial_page_header.html" %}
 
 	{% if flashcard.generated_at %}
 		<table class="form">

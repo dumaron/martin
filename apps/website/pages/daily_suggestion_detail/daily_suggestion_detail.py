@@ -5,6 +5,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from fpdf import FPDF
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import DailySuggestion, RecurringSuggestion, Task
 from settings import FONTS_DIR
@@ -42,6 +43,10 @@ def main_render(request, date):
 			'active_recurring_suggestions': active_recurring_suggestions,
 			'is_in_the_past': is_in_the_past,
 			'pending_tasks': pending_tasks,
+			'page_header': page_header(
+				f'Daily suggestions for {date}',
+				links=[connected('List', 'All daily suggestions', 'daily_suggestions_intro_page.main_render')],
+			),
 		},
 	)
 

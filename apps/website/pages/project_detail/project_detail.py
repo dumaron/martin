@@ -2,7 +2,7 @@ from django import forms
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.website.components.quick_links import quick_link
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Project
 
@@ -12,6 +12,15 @@ class ProjectStatusForm(forms.Form):
 		choices=[('', 'Choose status...')] + Project.STATUS_CHOICES,
 		widget=forms.Select(attrs={'class': 'tom-select'}),
 	)
+
+
+def project_parent_links(project):
+	if not project.parent:
+		return []
+
+	return [
+		connected('Parent project', project.parent.title, 'project_detail_page.main_render', project.parent.id)
+	]
 
 
 page = Page(name='project_detail_page', base_route='models/project/<int:project_id>')
@@ -30,10 +39,13 @@ def main_render(request, project_id):
 			'tasks': tasks,
 			'status_form': status_form,
 			'updates': project.updates.all(),
-			'quick_links': [
-				quick_link('Add another root project', 'project_create_page.main_render'),
-				quick_link('Go to project work tree', 'project_work_tree_page.main_render'),
-			],
+			'page_header': page_header(
+				f'Project #{project.id}: {project.title}',
+				links=[
+					connected('List', 'Project work tree', 'project_work_tree_page.main_render'),
+					*project_parent_links(project),
+				],
+			),
 		},
 	)
 

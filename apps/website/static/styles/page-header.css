@@ -1,0 +1,64 @@
+.page-header {
+    margin: 1.1rem 0 1.25rem;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.page-header h1 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.page-header dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .5rem 2rem;
+    margin: 10px 0 0;
+}
+
+.page-header dl > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.page-header dt {
+    margin-bottom: 2px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--color-text-muted);
+}
+
+.page-header dd {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-height: 22px;
+    margin: 0;
+}
+
+.page-header .page-header-actions:not(:first-child) {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-border-secondary);
+}
+
+.page-header-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.page-header-actions svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--color-sidebar-marker);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

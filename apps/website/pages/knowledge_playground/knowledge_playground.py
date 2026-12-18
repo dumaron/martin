@@ -4,6 +4,7 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import render
 
 from apps.website.components.knowledge_graph import GraphEdge, knowledge_graph
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.utils.fp import lmap
@@ -24,7 +25,17 @@ def graph_edges(facts):
 @page.main
 def main_render(request):
 	query = request.GET.get('query', '')
-	context = {'query': query, 'has_run': bool(query.strip())}
+	context = {
+		'query': query,
+		'has_run': bool(query.strip()),
+		'page_header': page_header(
+			'Playground',
+			links=[
+				connected('List', 'Entities', 'entity_list_page.main_render'),
+				connected('List', 'Rules', 'predicate_rule_page.main_render'),
+			],
+		),
+	}
 	if context['has_run']:
 		try:
 			rows = hkm.run_query(query)

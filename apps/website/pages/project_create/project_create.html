@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Create New Project</h1>
+    {% include "page_header/partial_page_header.html" %}
 
     <form method="post" action="{% url 'project_create_page.actions.create_project' %}">
         {% csrf_token %}

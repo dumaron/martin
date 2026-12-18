@@ -6,6 +6,7 @@ from django import forms
 from django.shortcuts import render
 from django.utils.safestring import mark_safe
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from apps.website.utils.charts import LIGHT_FIGURE, OLD_SCHOOL_CONFIG
 from core.models.bank_account import BankAccount, DailyBalance, get_first_booking_day, sum_daily_balances
@@ -105,6 +106,13 @@ def balance_trend_chart(timeline: Timeline, grouping: str, title: str) -> str:
 	return figure.to_html(full_html=False, include_plotlyjs=False, config=OLD_SCHOOL_CONFIG)
 
 
+def _header():
+	return page_header(
+		'Account balance trend',
+		links=[connected('Analysis', 'Monthly report (shared)', 'monthly_report_page.main_render')],
+	)
+
+
 page = Page(name='account_balance_trend_page', base_route='pages/finances/account-balance-trend')
 
 
@@ -113,7 +121,12 @@ def main_render(request):
 	form = BalanceTrendForm(request.GET or BalanceTrendForm.default_data())
 
 	if not form.is_valid():
-		return render(request, 'account_balance_trend/account_balance_trend.html', {'form': form}, status=400)
+		return render(
+			request,
+			'account_balance_trend/account_balance_trend.html',
+			{'form': form, 'page_header': _header()},
+			status=400,
+		)
 
 	grouping, account_kind = form.cleaned_data['grouping'], form.cleaned_data['account_kind']
 	accounts = list(BankAccount.objects.filter(personal=account_kind == 'personal').order_by('id'))
@@ -135,5 +148,5 @@ def main_render(request):
 	return render(
 		request,
 		'account_balance_trend/account_balance_trend.html',
-		{'form': form, 'chart': mark_safe(chart) if chart else None},
+		{'form': form, 'chart': mark_safe(chart) if chart else None, 'page_header': _header()},
 	)

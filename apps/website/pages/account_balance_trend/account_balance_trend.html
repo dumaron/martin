@@ -3,7 +3,7 @@
 
 {% block content %}
 <article class="wide">
-    <h1>Account balance trend</h1>
+    {% include "page_header/partial_page_header.html" %}
 
     <div class="page-intro">
         <form method="get" action="{% url 'account_balance_trend_page.main_render' %}" class="filter-panel">
