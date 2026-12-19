@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Capture New Inbox Item</h1>
+    {% include "page_header/partial_page_header.html" %}
 
     {% if creation_success %}
         <pre>CREATION SUCCEEDED</pre>

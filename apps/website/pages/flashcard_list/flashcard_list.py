@@ -3,6 +3,7 @@ from django.shortcuts import render
 from django.utils.html import format_html_join
 from django.utils.text import Truncator
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Flashcard
 
@@ -44,4 +45,18 @@ def main_render(request):
 
 	table = FlashcardTable(queryset)
 	tables.RequestConfig(request).configure(table)
-	return render(request, 'flashcard_list/flashcard_list.html', {'table': table, 'tag': tag})
+	return render(
+		request,
+		'flashcard_list/flashcard_list.html',
+		{
+			'table': table,
+			'tag': tag,
+			'page_header': page_header(
+				'Flashcards',
+				links=[
+					connected('Workflow', 'Review', 'flashcard_review_page.main_render'),
+					connected('Create', 'Add flashcard', 'flashcard_upsert_page.main_render'),
+				],
+			),
+		},
+	)

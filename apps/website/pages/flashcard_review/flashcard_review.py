@@ -2,6 +2,7 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Flashcard, FlashcardReview
 from core.mutations import review_flashcard
@@ -28,7 +29,20 @@ def main_render(request):
 			'reviewed_today': FlashcardReview.objects.filter(reviewed_at__date=now.date()).count(),
 		}
 
-	return render(request, 'flashcard_review/flashcard_review.html', context)
+	return render(
+		request,
+		'flashcard_review/flashcard_review.html',
+		{
+			**context,
+			'page_header': page_header(
+				'Review',
+				links=[
+					connected('List', 'All flashcards', 'flashcard_list_page.main_render'),
+					connected('Create', 'Add flashcard', 'flashcard_upsert_page.main_render'),
+				],
+			),
+		},
+	)
 
 
 @page.action('rate')

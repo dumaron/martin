@@ -2,7 +2,7 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>Create New Event</h1>
+	{% include "page_header/partial_page_header.html" %}
 
 	<form method="post" action="{% url 'event_create_page.actions.create_event' %}">
 		{% csrf_token %}

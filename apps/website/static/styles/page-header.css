@@ -1,0 +1,48 @@
+.page-header {
+    margin: 1.1rem 0 1.25rem;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.page-header h1 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 28px;
+}
+
+.page-header dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.page-header dl > div {
+    position: relative;
+    padding: 3px 9px 4px;
+    background: var(--color-background-table-cell);
+}
+
+.page-header dl > div:hover {
+    background: var(--color-background-table-hover);
+}
+
+.page-header dt {
+    margin-bottom: 1px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--color-text-muted);
+}
+
+.page-header dd {
+    margin: 0;
+    font-size: 13px;
+}
+
+.page-header dd a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}

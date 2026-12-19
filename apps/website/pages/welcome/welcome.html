@@ -8,7 +8,7 @@
 
 {% block content %}
     <article class="wide">
-    <h1>Welcome back, Stefano</h1>
+        {% include "page_header/partial_page_header.html" %}
         <div class="memory-display">
             <div class="memory-image">
                 <img src="{{ memory.photo.url }}" alt="Memory {{ memory.id }}" />

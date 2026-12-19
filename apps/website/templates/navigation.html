@@ -139,12 +139,6 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{% url 'flashcard_upsert_page.main_render' %}"
-                               class="{% active request 'flashcard_upsert_page.main_render' %}">
-                                Add card
-                            </a>
-                        </li>
-                        <li>
                             <a href="{% url 'flashcard_generator_page.main_render' %}"
                                class="{% active request 'flashcard_generator_page.main_render' %}">
                                 Generators
@@ -166,17 +160,6 @@
                                class="{% active request 'knowledge_playground_page.main_render' %}">
                                 Playground
                             </a>
-                        </li>
-                        <li>
-                            Transactions
-                            <ul>
-                                <li>
-                                    <a href="{% url 'knowledge_transaction_upsert_page.main_render' %}"
-                                       class="{% active request 'knowledge_transaction_upsert_page.main_render' %}">
-                                        Add new
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
                         <li>
                             <a href="{% url 'predicate_rule_page.main_render' %}"

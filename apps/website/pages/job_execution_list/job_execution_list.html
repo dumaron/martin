@@ -3,7 +3,8 @@
 
 {% block content %}
     <article class="wide">
-    <h1>Job executions</h1>
+        {% include "page_header/partial_page_header.html" %}
+
     {% render_table table %}
     </article>
 {% endblock %}

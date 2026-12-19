@@ -70,11 +70,7 @@
 
 {% block content %}
 <article class="sheet">
-    <h1>Project work tree</h1>
-
-    <form action="{% url 'project_create_page.main_render' %}" method="get">
-        <button type="submit">Add root project</button>
-    </form>
+    {% include "page_header/partial_page_header.html" %}
 
     <form action="{% url 'project_work_tree_page.actions.mark_tasks_complete' %}" method="post">
         {% csrf_token %}

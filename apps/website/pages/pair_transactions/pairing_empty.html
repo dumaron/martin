@@ -2,6 +2,7 @@
 
 {% block content %}
 <article class="sheet">
+    {% include "page_header/partial_page_header.html" %}
 <form action="{% url 'ynab_integration_page.actions.sync' %}" method="post">
     <fieldset>
         <legend>Actions</legend>

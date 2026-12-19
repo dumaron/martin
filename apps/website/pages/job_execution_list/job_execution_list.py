@@ -1,6 +1,7 @@
 import django_tables2 as tables
 from django.shortcuts import render
 
+from apps.website.components.page_header import page_header
 from apps.website.pages.page import Page
 from core.models import JobExecution
 
@@ -36,4 +37,8 @@ page = Page(name='job_execution_list_page', base_route='jobs/executions')
 def main_render(request):
 	table = JobExecutionTable(JobExecution.objects.order_by('-enqueued_at'))
 	tables.RequestConfig(request).configure(table)
-	return render(request, 'job_execution_list/job_execution_list.html', {'table': table})
+	return render(
+		request,
+		'job_execution_list/job_execution_list.html',
+		{'table': table, 'page_header': page_header('Job executions')},
+	)

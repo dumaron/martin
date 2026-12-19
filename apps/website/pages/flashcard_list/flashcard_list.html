@@ -3,17 +3,14 @@
 
 {% block content %}
 <article class="sheet">
-	<h1>Flashcards</h1>
+	{% include "page_header/partial_page_header.html" %}
 
-	<div class="spaced-bottom">
-		<a href="{% url 'flashcard_upsert_page.main_render' %}">Create New Flashcard</a>
-		{% if tag %}
-			<span class="spaced-left">
-				Filtered by <strong>{{ tag }}</strong> &mdash;
-				<a href="{% url 'flashcard_list_page.main_render' %}">clear filter</a>
-			</span>
-		{% endif %}
-	</div>
+	{% if tag %}
+		<div class="spaced-bottom">
+			Filtered by <strong>{{ tag }}</strong> &mdash;
+			<a href="{% url 'flashcard_list_page.main_render' %}">clear filter</a>
+		</div>
+	{% endif %}
 
 	{% render_table table %}
 </article>

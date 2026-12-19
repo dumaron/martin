@@ -1,0 +1,13 @@
+<header class="page-header">
+    <h1>{{ page_header.title }}</h1>
+    {% if page_header.links %}
+    <dl>
+        {% for link in page_header.links %}
+        <div>
+            <dt>{{ link.kind }}</dt>
+            <dd><a href="{{ link.url }}">{{ link.label }}</a></dd>
+        </div>
+        {% endfor %}
+    </dl>
+    {% endif %}
+</header>

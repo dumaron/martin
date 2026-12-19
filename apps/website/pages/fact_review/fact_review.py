@@ -1,10 +1,28 @@
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.website.components.knowledge_graph import review_graph
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.hkm.models import Transaction
 from core.mutations import sync_generated_flashcards
+
+
+def _header(transaction):
+	draft_links = (
+		[]
+		if transaction.applied_at
+		else [
+			connected(
+				'Draft', 'Edit draft', 'knowledge_transaction_upsert_page.main_render', transaction_id=transaction.id
+			)
+		]
+	)
+	return page_header(
+		'Review draft',
+		links=[connected('List', 'Entities', 'entity_list_page.main_render'), *draft_links],
+	)
+
 
 page = Page(name='fact_review_page', base_route='knowledge/transactions/<int:transaction_id>')
 
@@ -16,7 +34,12 @@ def main_render(request, transaction_id):
 	return render(
 		request,
 		'fact_review/fact_review.html',
-		{'transaction': transaction, 'review': review, 'knowledge_graph': review_graph(review)},
+		{
+			'transaction': transaction,
+			'review': review,
+			'knowledge_graph': review_graph(review),
+			'page_header': _header(transaction),
+		},
 	)
 
 

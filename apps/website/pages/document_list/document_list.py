@@ -2,6 +2,7 @@ import django_tables2 as tables
 from django.db.models import Count
 from django.shortcuts import render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Document
 
@@ -33,4 +34,17 @@ def main_render(request):
 		Document.objects.annotate(file_count=Count('file')).prefetch_related('tags').order_by('-created_at')
 	)
 	tables.RequestConfig(request).configure(table)
-	return render(request, 'document_list/document_list.html', {'table': table})
+	return render(
+		request,
+		'document_list/document_list.html',
+		{
+			'table': table,
+			'page_header': page_header(
+				'Documents',
+				links=[
+					connected('List', 'Events', 'event_list_page.main_render'),
+					connected('Create', 'Add document', 'document_create_page.main_render'),
+				],
+			),
+		},
+	)
