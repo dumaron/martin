@@ -31,6 +31,7 @@ INSTALLED_APPS = [
 	'taggit',
 	'core',
 	'apps.website',
+	'apps.jobs',
 ]
 
 MIDDLEWARE = [
@@ -123,6 +124,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'auth.User'
 
 TEST_RUNNER = 'settings.test_runner.ColocatedTestRunner'
+
+
+TASKS = {'default': {'BACKEND': 'apps.jobs.backend.JobBackend'}}
 
 
 # YNAB

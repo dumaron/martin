@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load django_tables2 %}
+
+{% block content %}
+    <article class="wide">
+        {% include "page_header/partial_page_header.html" %}
+
+    {% render_table table %}
+    </article>
+{% endblock %}

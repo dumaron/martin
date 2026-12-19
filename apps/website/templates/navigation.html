@@ -80,14 +80,20 @@
                                 Monthly report (shared)
                             </a>
                         </li>
+                        <li>
+                            <a href="{% url 'account_balance_trend_page.main_render' %}"
+                               class="{% active request 'account_balance_trend_page.main_render' %}">
+                                Account balance trend
+                            </a>
+                        </li>
                     </ul>
                 </li>
                 <li>
                     External sources
                     <ul>
                     <li>
-                        <a href="{% url 'import_bank_export_page.main_render' %}"
-                           class="{% active request 'import_bank_export_page.main_render' %}">
+                        <a href="{% url 'bank_export_import_page.main_render' %}"
+                           class="{% active request 'bank_export_import_page.main_render' %}">
                             Bank accounts
                         </a>
                     </li>
@@ -133,12 +139,6 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{% url 'flashcard_upsert_page.main_render' %}"
-                               class="{% active request 'flashcard_upsert_page.main_render' %}">
-                                Add card
-                            </a>
-                        </li>
-                        <li>
                             <a href="{% url 'flashcard_generator_page.main_render' %}"
                                class="{% active request 'flashcard_generator_page.main_render' %}">
                                 Generators
@@ -162,23 +162,23 @@
                             </a>
                         </li>
                         <li>
-                            Transactions
-                            <ul>
-                                <li>
-                                    <a href="{% url 'knowledge_transaction_upsert_page.main_render' %}"
-                                       class="{% active request 'knowledge_transaction_upsert_page.main_render' %}">
-                                        Add new
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
                             <a href="{% url 'predicate_rule_page.main_render' %}"
                                class="{% active request 'predicate_rule_page.main_render' %}">
                                 Rules
                             </a>
                         </li>
                     </ul>
+                </li>
+            </ul>
+        </li>
+        <li>
+            Jobs
+            <ul>
+                <li>
+                    <a href="{% url 'job_execution_list_page.main_render' %}"
+                       class="{% active request 'job_execution_list_page.main_render' %}">
+                        Executions
+                    </a>
                 </li>
             </ul>
         </li>

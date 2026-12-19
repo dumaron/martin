@@ -2,7 +2,9 @@
 {% load django_tables2 %}
 
 {% block content %}
-    <div class="full-content">
+    <article class="wide">
+        {% include "page_header/partial_page_header.html" %}
+
         {% render_table table %}
-    </div>
+    </article>
 {% endblock %}

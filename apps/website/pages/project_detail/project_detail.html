@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div class="fixed-content">
-        <h1>Project #{{ project.id }}: {{ project.title }}</h1>
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
         
         <table class="horizontal">
             <tbody>
@@ -66,14 +66,16 @@
             </table>
             <button type="submit">Update Status</button>
         </form>
-    </div>
-    <div class="secondary-content">
-        {% include "quick_links/partial_quick_links.html" %}
+    </article>
+    <aside class="sheet-margin">
+        <section>
+            <h2>Notes</h2>
+            {% include "project_detail/partial_project_notes.html" with project=project %}
+        </section>
 
-        <h2>Notes</h2>
-        {% include "project_detail/partial_project_notes.html" with project=project %}
-
-        <h2>Updates</h2>
-        {% include "project_detail/partial_project_updates.html" with project=project updates=updates %}
-    </div>
+        <section>
+            <h2>Updates</h2>
+            {% include "project_detail/partial_project_updates.html" with project=project updates=updates %}
+        </section>
+    </aside>
 {% endblock %}

@@ -1,32 +1,33 @@
 from datetime import datetime
 
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from fpdf import FPDF
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import DailySuggestion, RecurringSuggestion, Task
 from settings import FONTS_DIR
 
-page = Page(name='daily_suggestions_editor_page', base_route='pages/daily-suggestions/<str:date>')
+page = Page(name='daily_suggestion_detail_page', base_route='pages/daily-suggestions/<str:date>')
 
 
 @page.main
 def main_render(request, date):
-	date_obj = datetime.strptime(date, '%Y-%m-%d').date()
+	try:
+		date_obj = datetime.strptime(date, '%Y-%m-%d').date()
+	except ValueError:
+		return HttpResponseBadRequest('Invalid date')
+
 	today = datetime.now().date()
 	is_in_the_past = date_obj < today
 
+	daily_suggestion = DailySuggestion.objects.filter(date=date_obj).first()
+
 	if is_in_the_past:
-		daily_suggestion = DailySuggestion.objects.get(date=date)
 		active_recurring_suggestions = []
 	else:
-		try:
-			daily_suggestion = DailySuggestion.objects.get(date=date)
-		except DailySuggestion.DoesNotExist:
-			daily_suggestion = None
-
 		active_recurring_suggestions = RecurringSuggestion.get_actives_in_date(date_obj)
 
 	pending_tasks = Task.objects.filter(
@@ -42,22 +43,36 @@ def main_render(request, date):
 			'active_recurring_suggestions': active_recurring_suggestions,
 			'is_in_the_past': is_in_the_past,
 			'pending_tasks': pending_tasks,
+			'page_header': page_header(
+				f'Daily suggestions for {date}',
+				links=[connected('List', 'All daily suggestions', 'daily_suggestions_intro_page.main_render')],
+			),
 		},
 	)
 
 
 @page.action('save')
 def save_daily_suggestion(request, date):
+	try:
+		date_obj = datetime.strptime(date, '%Y-%m-%d').date()
+	except ValueError:
+		return HttpResponseBadRequest('Invalid date')
+
 	content = request.POST.get('content')
-	daily_suggestion, _ = DailySuggestion.objects.get_or_create(date=date)
+	daily_suggestion, _ = DailySuggestion.objects.get_or_create(date=date_obj)
 	daily_suggestion.content = content
 	daily_suggestion.save()
-	return redirect('daily_suggestions_editor_page.main_render', date=date)
+	return redirect('daily_suggestion_detail_page.main_render', date=date)
 
 
 @page.action('pdf', method='GET')
 def daily_suggestion_pdf(request, date):
-	daily_suggestion = get_object_or_404(DailySuggestion, date=date)
+	try:
+		date_obj = datetime.strptime(date, '%Y-%m-%d').date()
+	except ValueError:
+		return HttpResponseBadRequest('Invalid date')
+
+	daily_suggestion = get_object_or_404(DailySuggestion, date=date_obj)
 
 	# Create PDF
 	pdf = FPDF()

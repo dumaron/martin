@@ -1,6 +1,7 @@
 from django import forms
 from django.shortcuts import redirect, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Document, File
 
@@ -41,13 +42,19 @@ class DocumentForm(forms.ModelForm):
 		self.fields['tags'].required = False
 
 
+def _header():
+	return page_header(
+		'Add document', links=[connected('List', 'All documents', 'document_list_page.main_render')]
+	)
+
+
 page = Page(name='document_create_page', base_route='models/document')
 
 
 @page.main('create')
 def main_render(request):
 	form = DocumentForm()
-	return render(request, 'document_create/document_create.html', {'form': form})
+	return render(request, 'document_create/document_create.html', {'form': form, 'page_header': _header()})
 
 
 @page.action('create-action')
@@ -63,4 +70,4 @@ def create_document(request):
 
 		return redirect('document_detail_page.main_render', document_id=document.id)
 	else:
-		return render(request, 'document_create/document_create.html', {'form': form})
+		return render(request, 'document_create/document_create.html', {'form': form, 'page_header': _header()})

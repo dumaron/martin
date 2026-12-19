@@ -15,8 +15,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>Review draft</h1>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 
 	{% if transaction.description %}
 		<p><em>{{ transaction.description }}</em></p>
@@ -102,8 +102,7 @@
 				{% csrf_token %}
 				<button type="submit">Discard draft</button>
 			</form>
-			<a href="{% url 'knowledge_transaction_upsert_page.main_render' transaction_id=transaction.id %}" class="spaced-left">Edit draft</a>
 		</div>
 	{% endif %}
-</div>
+</article>
 {% endblock %}

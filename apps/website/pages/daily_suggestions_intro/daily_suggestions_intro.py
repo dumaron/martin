@@ -3,6 +3,7 @@ import datetime
 
 from django.shortcuts import render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import DailySuggestion
 
@@ -10,7 +11,7 @@ page = Page(name='daily_suggestions_intro_page', base_route='pages/daily-suggest
 
 
 @page.main
-def daily_suggestions_intro_page(request):
+def main_render(request):
 	today = datetime.date.today().strftime('%Y-%m-%d')
 	tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d')
 	entries = DailySuggestion.objects.order_by('-date').all()
@@ -31,10 +32,10 @@ def daily_suggestions_intro_page(request):
 		for day in days_in_month:
 			day_string = f'{year_number}-{month_number:02d}-{day:02d}'
 			# if the day cannot exist in the month, add None to the row
-			if day > calendar.monthrange(year_number, month_number)[1]:
-				row.append('INVALID')
 			# if the month is the current month, mark as invalid all days from tomorrow to the end of the day
-			elif month_number == datetime.date.today().month and day > (datetime.date.today().day + 1):
+			if day > calendar.monthrange(year_number, month_number)[1] or (
+				month_number == datetime.date.today().month and day > (datetime.date.today().day + 1)
+			):
 				row.append('INVALID')
 			# now, if the entry is in the dictionary, add it to the row
 			else:
@@ -46,7 +47,7 @@ def daily_suggestions_intro_page(request):
 
 		previous_entries_matrix.append({'month': month, 'entries': row})
 
-		sorted_entries = reversed(sorted(previous_entries_matrix, key=lambda x: x['month']))
+	sorted_entries = reversed(sorted(previous_entries_matrix, key=lambda x: x['month']))
 
 	return render(
 		request,
@@ -56,5 +57,12 @@ def daily_suggestions_intro_page(request):
 			'tomorrow': tomorrow,
 			'days_in_month': days_in_month,
 			'previous_entries_matrix': sorted_entries,
+			'page_header': page_header(
+				'Daily suggestions',
+				links=[
+					connected('Day', 'Today', 'daily_suggestion_detail_page.main_render', date=today),
+					connected('Day', 'Tomorrow', 'daily_suggestion_detail_page.main_render', date=tomorrow),
+				],
+			),
 		},
 	)

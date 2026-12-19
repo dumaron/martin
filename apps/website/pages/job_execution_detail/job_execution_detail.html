@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="sheet">
+    {% include "page_header/partial_page_header.html" %}
+
+    <table class="horizontal">
+        <tbody>
+            <tr>
+                <th>Job</th>
+                <td>{{ execution.job_path }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ execution.get_status_display }}</td>
+            </tr>
+            <tr>
+                <th>Enqueued at</th>
+                <td>{{ execution.enqueued_at | date:"Y-m-d H:i:s" }}</td>
+            </tr>
+            <tr>
+                <th>Started at</th>
+                <td>{{ execution.started_at | date:"Y-m-d H:i:s" | default:"-" }}</td>
+            </tr>
+            <tr>
+                <th>Finished at</th>
+                <td>{{ execution.finished_at | date:"Y-m-d H:i:s" | default:"-" }}</td>
+            </tr>
+            <tr>
+                <th>Duration</th>
+                <td>{% if execution.duration_seconds is not None %}{{ execution.duration_seconds | floatformat:2 }}s{% else %}-{% endif %}</td>
+            </tr>
+            <tr>
+                <th>Arguments</th>
+                <td><pre class="code-block">{{ arguments }}</pre></td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if execution.status == 'SUCCESSFUL' %}
+        <h2>Result</h2>
+        {% include result_templates %}
+    {% endif %}
+
+    {% if execution.status == 'FAILED' %}
+        <h2>Error</h2>
+        <pre class="code-block">{{ execution.traceback }}</pre>
+    {% endif %}
+
+    <h2>Logs</h2>
+    {% if logs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Level</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at | date:"H:i:s" }}</td>
+                        <td>{{ log.get_level_display }}</td>
+                        <td>{{ log.message | linebreaksbr }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No logs</p>
+    {% endif %}
+</article>
+{% endblock %}

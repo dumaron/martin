@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
-    <h1>Someday / Maybe</h1>
+<article class="sheet">
+    {% include "page_header/partial_page_header.html" %}
 
     <div id="add-maybe-area" class="spaced-bottom">
         <a href="{% url 'maybe_list_page.partials.add_form' %}"
@@ -30,7 +30,7 @@
         <button type="submit" disabled>Promote to project</button>
         <button type="submit" formaction="{% url 'maybe_list_page.actions.dismiss' %}" disabled>Dismiss</button>
     </form>
-</div>
+</article>
 
 <script>
 document.querySelector('#promote-form').addEventListener('change', function() {

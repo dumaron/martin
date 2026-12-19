@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <div class="fixed-content">
-        <h1>Daily suggestions for {{ date }}</h1>
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
 
         {% if is_in_the_past %}
             {% if daily_suggestion %}
@@ -12,7 +12,7 @@
                 No daily suggestion was created on {{ date }}
             {% endif %}
         {% else %}
-        <form method="post" action="{% url 'daily_suggestions_editor_page.actions.save_daily_suggestion' date=date %}">
+        <form method="post" action="{% url 'daily_suggestion_detail_page.actions.save_daily_suggestion' date=date %}">
             {% csrf_token %}
             <div>
                 <textarea name="content" rows="24" cols="80">{{ daily_suggestion.content|default:'' }}</textarea>
@@ -20,11 +20,11 @@
             <button type="submit">Save</button>
         </form>
         <div>
-            <a href="{% url 'daily_suggestions_editor_page.actions.daily_suggestion_pdf' date=date %}">Download PDF</a>
+            <a href="{% url 'daily_suggestion_detail_page.actions.daily_suggestion_pdf' date=date %}">Download PDF</a>
         </div>
         {% endif %}
-    </div>
-    <div id="suggestions">
+    </article>
+    <aside id="suggestions" class="sheet-margin">
     {% if active_recurring_suggestions %}
         <div id="recurring-section">
             <div class="title">Recurring suggestions</div>
@@ -75,7 +75,7 @@
             <button type="button" id="add-tasks-btn" disabled onclick="addSelectedTasks()">Add selected</button>
         </div>
     {% endif %}
-    </div>
+    </aside>
     <script type="text/javascript">
         /*
         Here we break with the hypermedia philosophy.

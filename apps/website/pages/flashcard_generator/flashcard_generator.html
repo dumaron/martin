@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>{% if generator %}Edit generator{% else %}New generator{% endif %}</h1>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 	<p>
 		A generator makes a flashcard for each result of its query, filling the <code>$variables</code> of the
 		query into the templates. Its cards follow the knowledge base: they are created, archived and brought back
@@ -27,9 +27,6 @@
 			</tbody>
 		</table>
 		<button type="submit">Save</button>
-		{% if generator %}
-			<a href="{% url 'flashcard_generator_page.main_render' %}" class="spaced-left">New generator</a>
-		{% endif %}
 	</form>
 
 	{% if generator %}
@@ -58,5 +55,5 @@
 	{% else %}
 		<p>No generators yet.</p>
 	{% endif %}
-</div>
+</article>
 {% endblock %}
