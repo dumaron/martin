@@ -1,4 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/flashcard-maps.css' %}" />
+<script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'flashcard-maps.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
 <article class="sheet">
@@ -7,14 +15,12 @@
 	{% if flashcard.generated_at %}
 		<table class="form">
 			<tbody>
-				<tr>
-					<th>Question</th>
-					<td>{{ flashcard.question|linebreaksbr }}</td>
-				</tr>
-				<tr>
-					<th>Answer</th>
-					<td>{{ flashcard.answer|linebreaksbr }}</td>
-				</tr>
+				{% for field, value in flashcard.content.items %}
+					<tr>
+						<th>{{ field|capfirst }}</th>
+						<td>{{ value|linebreaksbr }}</td>
+					</tr>
+				{% endfor %}
 				<tr>
 					<th>Generated</th>
 					<td>
@@ -42,29 +48,32 @@
 			<table class="form">
 				<tbody>
 					<tr>
-						<th>{{ form.question.label_tag }}</th>
+						<th><label for="id_kind">Kind:</label></th>
 						<td>
-							{{ form.question }}
-							{% if form.question.errors %}
-								<div style="color: red;">{{ form.question.errors }}</div>
+							{% if flashcard %}
+								{{ kind.label }}
+							{% else %}
+								<select name="kind" id="id_kind"
+										hx-get="{% url 'flashcard_upsert_page.partials.kind_fields' %}"
+										hx-target="#kind-fields">
+									{% for item in kinds %}
+										<option value="{{ item.name }}" {% if item == kind %}selected{% endif %}>{{ item.label }}</option>
+									{% endfor %}
+								</select>
 							{% endif %}
 						</td>
 					</tr>
-					<tr>
-						<th>{{ form.answer.label_tag }}</th>
-						<td>
-							{{ form.answer }}
-							{% if form.answer.errors %}
-								<div style="color: red;">{{ form.answer.errors }}</div>
-							{% endif %}
-						</td>
-					</tr>
+				</tbody>
+				<tbody id="kind-fields">
+					{% include fields_template %}
+				</tbody>
+				<tbody>
 					<tr>
 						<th>{{ form.tags.label_tag }}</th>
 						<td>
 							{{ form.tags }}
 							{% if form.tags.errors %}
-								<div style="color: red;">{{ form.tags.errors }}</div>
+								<div class="form-error">{{ form.tags.errors }}</div>
 							{% endif %}
 							<small style="display: block; margin-top: 5px; color: #666;">
 								Enter tags separated by commas

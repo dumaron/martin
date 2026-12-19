@@ -1,0 +1,9 @@
+{% load l10n %}
+<div class="flashcard-answer"
+	 data-location-answer
+	 data-latitude="{{ flashcard.content.latitude|unlocalize }}"
+	 data-longitude="{{ flashcard.content.longitude|unlocalize }}"
+	 data-tolerance-km="{{ tolerance_km|unlocalize }}">
+	{{ flashcard.content.place }} is at {{ flashcard.content.latitude }}, {{ flashcard.content.longitude }}.
+	<span data-location-distance></span>
+</div>

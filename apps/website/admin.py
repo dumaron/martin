@@ -122,9 +122,9 @@ admin.site.register(Task)
 
 
 class FlashcardAdmin(admin.ModelAdmin):
-	list_display = ['id', 'question', 'state', 'due', 'last_review']
-	search_fields = ['question', 'answer']
-	list_filter = ['state']
+	list_display = ['id', '__str__', 'kind', 'state', 'due', 'last_review']
+	search_fields = ['content__question', 'content__answer', 'content__place']
+	list_filter = ['kind', 'state']
 
 
 class FlashcardReviewAdmin(admin.ModelAdmin):

@@ -12,6 +12,7 @@ class FlashcardReview(models.Model):
 	flashcard = models.ForeignKey('core.Flashcard', on_delete=models.CASCADE, related_name='reviews')
 	rating = models.IntegerField(choices=Rating.choices)
 	reviewed_at = models.DateTimeField(db_index=True)
+	response = models.JSONField(blank=True, null=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	class Meta:

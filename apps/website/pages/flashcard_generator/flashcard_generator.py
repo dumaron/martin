@@ -11,12 +11,27 @@ from core.mutations import sync_generated_flashcards
 class FlashcardGeneratorForm(forms.ModelForm):
 	class Meta:
 		model = FlashcardGenerator
-		fields = ['name', 'query', 'question_template', 'answer_template']
-		widgets = {
-			'query': forms.Textarea(attrs={'rows': 6}),
-			'question_template': forms.Textarea(attrs={'rows': 2}),
-			'answer_template': forms.Textarea(attrs={'rows': 2}),
-		}
+		fields = ['name', 'query']
+		widgets = {'query': forms.Textarea(attrs={'rows': 6})}
+
+	def __init__(self, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		templates = self.instance.templates or {}
+		for field in self.instance.card_kind().fields:
+			self.fields[f'{field}_template'] = forms.CharField(
+				label=f'{field.capitalize()} template',
+				initial=templates.get(field),
+				widget=forms.Textarea(attrs={'rows': 2}),
+			)
+
+	def clean(self):
+		cleaned_data = super().clean()
+		fields = self.instance.card_kind().fields
+		self.instance.query = cleaned_data.get('query', '')
+		self.instance.templates = {field: cleaned_data.get(f'{field}_template', '') for field in fields}
+		for field, message in self.instance.template_errors().items():
+			self.add_error(field if field == 'query' else f'{field}_template', message)
+		return cleaned_data
 
 
 page = Page(name='flashcard_generator_page', base_route='knowledge/flashcards/generators')

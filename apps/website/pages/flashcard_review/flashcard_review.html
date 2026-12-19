@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block stylesheets %}
+<link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/flashcard-maps.css' %}" />
+<script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'flashcard-maps.js' %}" defer></script>
 <style>
 	.flashcard-question { font-size: 1.3rem; margin: 1rem 0; white-space: pre-line; }
 	.flashcard-answer { font-size: 1.1rem; margin: 1rem 0; white-space: pre-line; }
@@ -16,16 +21,19 @@
 	{% if flashcard %}
 		<p class="spaced-bottom">{{ due_count }} card{{ due_count|pluralize }} due</p>
 
-		<div class="flashcard-question">{{ flashcard.question|linebreaksbr }}</div>
+		{% include prompt_template %}
 
 		<details class="flashcard-reveal">
 			<summary>Show answer</summary>
 
-			<div class="flashcard-answer">{{ flashcard.answer|linebreaksbr }}</div>
+			{% include answer_template %}
 
 			<form method="post" action="{% url 'flashcard_review_page.actions.rate_flashcard' %}" class="flashcard-ratings">
 				{% csrf_token %}
 				<input type="hidden" name="flashcard_id" value="{{ flashcard.id }}">
+				{% if response_template %}
+					{% include response_template %}
+				{% endif %}
 				<button type="submit" name="rating" value="1">Again</button>
 				<button type="submit" name="rating" value="2">Hard</button>
 				<button type="submit" name="rating" value="3">Good</button>
