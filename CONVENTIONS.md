@@ -10,6 +10,7 @@ More precisely:
 2. All the presentation logic is in the `apps` folder
 3. The website is in the `apps/website` folder
 4. The code relative to the Telegram bot is in the `apps/telegram` folder
+5. The jobs app, which runs background jobs on its own, is in the `apps/jobs` folder: its jobs live in `apps/jobs/jobs`, its `crontab` enqueues them and `manage.py run_jobs` executes them
 
 ## Page abstraction for views
 
@@ -71,6 +72,26 @@ Casting first (`int(request.POST.get('rating'))`) turns a missing or non-numeric
 
 For anything beyond a couple of fields, use a Django `Form` and return `HttpResponseBadRequest('Invalid form data')` when `form.is_valid()` fails — see `create_ynab_transaction` in `apps/website/pages/pair_transactions/pair_transactions.py`. Object lookups keep using `get_object_or_404`.
 
+## Page layouts
+
+Every page fills its `content` block with one of two layouts, styled in `apps/website/static/styles/layout.css`:
+
+1. **Sheet**: an `<article class="sheet">` of fixed width, the white sheet of paper, optionally followed by an
+   `<aside class="sheet-margin">` holding the blocks that complement it (notes, suggestions). The
+   space right of the sheet is grey whether the margin has blocks or not, so the page visibly ends there.
+2. **Wide**: a single `<article class="wide">` taking the whole width, for charts and wide tables.
+
+```html
+{% block content %}
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
+    </article>
+    <aside class="sheet-margin">
+        …
+    </aside>
+{% endblock %}
+```
+
 ## Components
 
 A piece of UI that is shown in more than one pages does not belong to them, so it lives in
@@ -82,39 +103,46 @@ other stylesheet.
 A component is markup plus the helper a view uses to build its context. It registers no routes of its own:
 an action belongs to the page that triggers it, duplicated across pages if need be.
 
-### Quick links
+### Page header
 
-A page can offer a "Quick links" section: a short list of places worth going next from here. It belongs in
-the right-hand `.secondary-content` column, next to sidebars and suggestion panels, not in the main
-`.fixed-content` flow. The section is one shared partial, so every page that has one looks the same and
-gains new entries by touching only its view.
+A page opens with a header: its title and the pages connected to it. Martin's pages form a graph
+rather than a tree, so the header shows no breadcrumbs: a bank file import is connected both to the list of all
+imports and to its bank account, and neither is its parent. Each connected page has a `kind` (`List`,
+`Parent project`, `Bank account`…), shown as a small grey label above the link; each link sits in its own block, in
+the grey of the table cells, and the whole block is clickable.
 
-Build the entries with `quick_link` (`apps/website/components/quick_links/quick_links.py`) and put them in the context under
-`quick_links`:
+Pages that create something are connected pages too, of kind `Create` ("Add X" on a list): creation pages
+are reached from there, not from the sidebar.
+
+Build the header in the view with `page_header` and `connected`
+(`apps/website/components/page_header/page_header.py`) and put it in the context under `page_header`:
 
 ```python
-from apps.website.components.quick_links import quick_link
+from apps.website.components.page_header import connected, page_header
 
 @page.main
-def main_render(request, project_id):
+def main_render(request, bank_file_import_id):
 	...
-	return render(request, 'project_detail/project_detail.html', {
+	return render(request, 'bank_file_import_detail/bank_file_import_detail.html', {
 		...,
-		'quick_links': [
-			quick_link('Add another root project', 'project_create_page.main_render'),
-			quick_link('Go to project work tree', 'project_work_tree_page.main_render'),
-		],
+		'page_header': page_header(
+			f'Bank file import #{bank_file_import.id}',
+			links=[
+				connected('List', 'All bank imports', 'bank_file_import_list_page.main_render'),
+				connected('Create', 'Import another file', 'bank_export_import_page.main_render'),
+			],
+		),
 	})
 ```
 
-Then include the partial in the page's secondary column — it reads `quick_links` straight from the context
-and renders nothing when the list is missing or empty:
+Then include the partial at the top of the article, in place of the `<h1>`, in both the sheet and the wide layout:
 
 ```html
-    </div>
-    <div class="secondary-content">
-        {% include "quick_links/partial_quick_links.html" %}
-    </div>
+{% block content %}
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
+        …
+    </article>
 {% endblock %}
 ```
 

@@ -10,8 +10,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>Review</h1>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 
 	{% if flashcard %}
 		<p class="spaced-bottom">{{ due_count }} card{{ due_count|pluralize }} due</p>
@@ -41,5 +41,5 @@
 
 		<p><a href="{% url 'flashcard_upsert_page.main_render' %}">Add a flashcard</a></p>
 	{% endif %}
-</div>
+</article>
 {% endblock %}

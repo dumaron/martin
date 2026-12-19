@@ -12,6 +12,8 @@ from core.models.flashcard import Flashcard
 from core.models.flashcard_generator import FlashcardGenerator
 from core.models.flashcard_review import FlashcardReview
 from core.models.inbox import Inbox
+from core.models.job_execution import JobExecution
+from core.models.job_execution_log import JobExecutionLog
 from core.models.maybe import Maybe
 from core.models.memory import Memory
 from core.models.project import Project
@@ -31,6 +33,8 @@ __all__ = [
 	'DailySuggestion',
 	'Event',
 	'Inbox',
+	'JobExecution',
+	'JobExecutionLog',
 	'Project',
 	'Task',
 	'YnabCategory',

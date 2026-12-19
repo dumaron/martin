@@ -1,6 +1,7 @@
 from django.shortcuts import render
 
 from apps.website.components.knowledge_graph import GraphEdge, knowledge_graph
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.utils.fp import lmap
@@ -46,5 +47,12 @@ def main_render(request, entity):
 		'incoming': incoming,
 		'has_facts': bool(outgoing or incoming),
 		'knowledge_graph': knowledge_graph(graph_edges, focus=entity),
+		'page_header': page_header(
+			entity,
+			links=[
+				connected('List', 'All entities', 'entity_list_page.main_render'),
+				connected('Create', 'Add knowledge transaction', 'knowledge_transaction_upsert_page.main_render'),
+			],
+		),
 	}
 	return render(request, 'entity_detail/entity_detail.html', context)

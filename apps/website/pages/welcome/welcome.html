@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block content %}
-    <div>
-    <h1>Welcome back, Stefano</h1>
+    <article class="wide">
+        {% include "page_header/partial_page_header.html" %}
         <div class="memory-display">
             <div class="memory-image">
                 <img src="{{ memory.photo.url }}" alt="Memory {{ memory.id }}" />
@@ -48,5 +48,5 @@
                 </table>
             </div>
         </div>
-    </div>
+    </article>
 {% endblock %}

@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <div class="fixed-content">
-        <h1>{{ ynab_transaction }}</h1>
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
     <table>
         <tbody>
             <tr>
@@ -19,5 +19,5 @@
             </tr>
         </tbody>
     </table>
-    </div>
+    </article>
 {% endblock %}

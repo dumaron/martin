@@ -1,6 +1,7 @@
 from django import forms
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.hkm.models import PredicateRule
@@ -40,7 +41,21 @@ page = Page(name='predicate_rule_page', base_route='knowledge/rules')
 
 def _render(request, form):
 	rules = PredicateRule.objects.order_by('source_predicate', 'implied_predicate', 'flip')
-	return render(request, 'predicate_rule/predicate_rule.html', {'form': form, 'rules': rules})
+	return render(
+		request,
+		'predicate_rule/predicate_rule.html',
+		{
+			'form': form,
+			'rules': rules,
+			'page_header': page_header(
+				'Predicate rules',
+				links=[
+					connected('List', 'Entities', 'entity_list_page.main_render'),
+					connected('Workflow', 'Playground', 'knowledge_playground_page.main_render'),
+				],
+			),
+		},
+	)
 
 
 @page.main
@@ -60,6 +75,6 @@ def create_rule(request):
 
 @page.action('<int:rule_id>/delete')
 def delete_rule(request, rule_id):
-	PredicateRule.objects.filter(id=rule_id).delete()
+	get_object_or_404(PredicateRule, pk=rule_id).delete()
 	sync_generated_flashcards()
 	return redirect('predicate_rule_page.main_render')

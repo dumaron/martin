@@ -29,6 +29,8 @@
     --color-background-primary: white;
     --color-background-box: white;
     --color-background-secondary: gainsboro;
+    --color-background-panel: #f4f4f4;
+    --color-background-margin: #f4f4f2;
     --color-background-hover: bisque;
     --color-background-highlight: papayawhip;
     --color-background-flash: lemonchiffon;
@@ -45,6 +47,7 @@
     --color-border-muted: #999999;
     --color-border-light: #aaaaaa;
     --color-border-inverted: white;
+    --color-sheet-edge: #d6d6d3;
 
     --color-sidebar: #1f1f1f;
     --color-background-sidebar: rgb(169, 180, 195);
@@ -85,6 +88,8 @@
     --color-background-primary: #2a2724;
     --color-background-box: #211e1b;
     --color-background-secondary: #3a3631;
+    --color-background-panel: #46433f;
+    --color-background-margin: #221f1c;
     --color-background-hover: #413c36;
     --color-background-highlight: #3a2f1e;
     --color-background-flash: #3b3a1c;
@@ -100,6 +105,7 @@
     --color-border-muted: #5f584d;
     --color-border-light: #857d70;
     --color-border-inverted: #2a2724;
+    --color-sheet-edge: #3a3631;
 
     --color-sidebar: #80786c;
     --color-background-sidebar: #26231a;
@@ -135,10 +141,6 @@ main {
     background-color: var(--color-background-primary);
 }
 
-.content {
-    padding: .5em 2.1em;
-}
-
 h1 {
     border-bottom: 1px solid var(--color-border-primary);
     padding-bottom: 4px;
@@ -160,7 +162,7 @@ h1 {
 
 .grid-content {
     display: grid;
-    grid-template-columns: minmax(200px, 300px) 1fr;
+    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
     grid-template-areas: "sidebar content";
     min-height: 100vh;
 }
@@ -220,7 +222,7 @@ h1 {
     content: "\2600\FE0E";
 }
 
-aside {
+aside.sidebar {
     margin: 0;
     padding: 0;
     display: flex;

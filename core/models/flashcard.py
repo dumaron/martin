@@ -41,7 +41,7 @@ class Flashcard(models.Model):
 		return self.question
 
 	@staticmethod
-	def due_now(now=None) -> 'models.QuerySet[Flashcard]':
+	def due_now(now=None) -> models.QuerySet[Flashcard]:
 		"""
 		Cards reviewable right now, most overdue first.
 

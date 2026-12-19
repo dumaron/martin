@@ -2,13 +2,9 @@
 {% load django_tables2 %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>Events</h1>
-
-	<div class="spaced-bottom">
-		<a href="{% url 'event_create_page.main_render' %}">Create New Event</a>
-	</div>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 
 	{% render_table table %}
-</div>
+</article>
 {% endblock %}

@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django_htmx.http import HttpResponseClientRefresh
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from apps.website.utils import highlight_text_differences
 from core.models import BankTransaction, BankTransactionDescriptionHint, YnabCategory, YnabTransaction
@@ -36,6 +37,7 @@ class YnabTransactionCreationForm(forms.Form):
 
 PAIRED_SEARCH_LIMIT = 20
 PAIRING_DATE_WINDOW = timedelta(days=15)
+PAIRING_KINDS = ('personal', 'shared')
 
 register = template.Library()
 
@@ -102,31 +104,46 @@ def split_on_matches(text, query):
 	)
 
 
+def _other_pairing_link(kind):
+	other_kind = 'shared' if kind == 'personal' else 'personal'
+	return connected(
+		'Pairing', f'{other_kind.capitalize()} account', 'pair_transactions_page.main_render', kind=other_kind
+	)
+
+
 page = Page(name='pair_transactions_page', base_route='flows/pair-transactions')
 
 
 # TODO update description
 @page.main('<str:kind>')
-def pair_transactions_page(request, kind):
+def main_render(request, kind):
 	"""
 	Second version of the pairing view. It is bank transaction centric: takes the oldest unpaired bank transaction and shows
 	some suggestions for pair-able YNAB transactions.
 	"""
+
+	if kind not in PAIRING_KINDS:
+		return HttpResponseBadRequest('Invalid pairing kind')
 
 	personal = kind == 'personal'
 	budget_id = YNAB_PERSONAL_BUDGET_ID if personal else YNAB_SHARED_BUDGET_ID
 
 	first_unpaired_bank_transaction = (
 		BankTransaction.objects.filter(
-			snoozed_on=None, paired_on=None, duplicate_of=None, bank_account__personal=personal
+			snoozed_on=None, paired_on=None, duplicate_of=None, file_import__bank_account__personal=personal
 		)
+		.select_related('file_import__bank_account')
 		# ↓ sort by ID technically not needed, but AI convinced me it's useful to avoid undeterministic behaviors during tests
 		.order_by('date', 'id')
 		.first()
 	)
 
 	if first_unpaired_bank_transaction is None:
-		return render(request, 'pair_transactions/pairing_empty.html', {})
+		return render(
+			request,
+			'pair_transactions/pairing_empty.html',
+			{'page_header': page_header(f'Transactions pairing: {kind} account', links=[_other_pairing_link(kind)])},
+		)
 
 	#
 	amount_window = get_pairing_amount_window(first_unpaired_bank_transaction.amount)
@@ -147,17 +164,17 @@ def pair_transactions_page(request, kind):
 
 	best_matches = sort_by_pairing_distance(first_unpaired_bank_transaction, candidate_ynab_transactions)
 
-	potential_duplicate = first_unpaired_bank_transaction.get_potential_duplicate()
-	potential_duplicate_highlighted = None
-
-	if potential_duplicate:
-		potential_duplicate_highlighted = highlight_text_differences(
-			first_unpaired_bank_transaction.description, potential_duplicate.description
-		)
+	potential_duplicates = lmap(
+		lambda potential_duplicate: (
+			potential_duplicate,
+			highlight_text_differences(first_unpaired_bank_transaction.description, potential_duplicate.description),
+		),
+		first_unpaired_bank_transaction.get_potential_duplicates(),
+	)
 
 	return render(
 		request,
-		'pair_transactions/pairing.html',
+		'pair_transactions/pair_transactions.html',
 		{
 			'kind': kind,
 			'bank_transaction': first_unpaired_bank_transaction,
@@ -165,8 +182,25 @@ def pair_transactions_page(request, kind):
 			'transaction_creation_form': YnabTransactionCreationForm(
 				budget_id=budget_id, initial={'bank_transaction_id': first_unpaired_bank_transaction.id}
 			),
-			'potential_duplicate': potential_duplicate,
-			'potential_duplicate_highlighted': potential_duplicate_highlighted,
+			'potential_duplicates': potential_duplicates,
+			'page_header': page_header(
+				f'Pairing bank transaction #{first_unpaired_bank_transaction.id}',
+				links=[
+					connected(
+						'Bank transaction',
+						f'#{first_unpaired_bank_transaction.id}',
+						'bank_transaction_detail_page.main_render',
+						first_unpaired_bank_transaction.id,
+					),
+					connected(
+						'Bank file import',
+						f'#{first_unpaired_bank_transaction.file_import.id}',
+						'bank_file_import_detail_page.main_render',
+						first_unpaired_bank_transaction.file_import.id,
+					),
+					_other_pairing_link(kind),
+				],
+			),
 		},
 	)
 
@@ -224,8 +258,11 @@ def snooze_bank_transaction(request):
 	"""
 	Snoozes a bank transaction. Useful for transactions that are actually just money transfers like reloading the debit card
 	"""
-	bank_transaction_id = int(request.POST.get('bank_transaction'))
-	bank_transaction = get_object_or_404(BankTransaction, pk=bank_transaction_id)
+	bank_transaction_id = request.POST.get('bank_transaction_id', '')
+	if not bank_transaction_id.isdecimal():
+		return HttpResponseBadRequest('Invalid bank transaction id')
+
+	bank_transaction = get_object_or_404(BankTransaction, pk=int(bank_transaction_id))
 	redirect_to = request.POST.get('redirect-to')
 	bank_transaction.snoozed_on = datetime.now()
 	bank_transaction.save()
@@ -239,8 +276,13 @@ def link_duplicate_bank_transactions(request):
 	The transaction ID from the URL becomes a duplicate of the transaction from the query parameter.
 	"""
 
-	duplicate_transaction_id = int(request.POST.get('bank_transaction_id'))
-	target_bank_transaction_id = int(request.POST.get('target_bank_transaction_id'))
+	raw_duplicate_transaction_id = request.POST.get('bank_transaction_id', '')
+	raw_target_bank_transaction_id = request.POST.get('target_bank_transaction_id', '')
+	if not raw_duplicate_transaction_id.isdecimal() or not raw_target_bank_transaction_id.isdecimal():
+		return HttpResponseBadRequest('Invalid bank transaction id')
+
+	duplicate_transaction_id = int(raw_duplicate_transaction_id)
+	target_bank_transaction_id = int(raw_target_bank_transaction_id)
 
 	# Get both transactions
 	duplicate_transaction = get_object_or_404(BankTransaction, pk=duplicate_transaction_id)
@@ -282,7 +324,11 @@ def create_ynab_transaction(request):
 	Returns redirect to pairing view on success, or None if form validation fails.
 	"""
 
-	personal = request.POST.get('kind') == 'personal'
+	kind = request.POST.get('kind')
+	if kind not in PAIRING_KINDS:
+		return HttpResponseBadRequest('Invalid pairing kind')
+
+	personal = kind == 'personal'
 	budget_id = YNAB_PERSONAL_BUDGET_ID if personal else YNAB_SHARED_BUDGET_ID
 	form = YnabTransactionCreationForm(request.POST, budget_id=budget_id)
 	redirect_to = request.POST.get('redirect-to')

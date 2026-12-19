@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <div class="fixed-content">
-        <h1>Processing inbox</h1>
+    <article class="sheet">
+        {% include "page_header/partial_page_header.html" %}
 
         {%  if inbox %}
         <table class="horizontal">
@@ -38,5 +38,5 @@
             <pre>No inbox to process.</pre>
         {% endif %}
 
-    </div>
+    </article>
 {% endblock %}

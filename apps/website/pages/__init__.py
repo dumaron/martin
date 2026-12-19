@@ -1,4 +1,5 @@
 from . import (
+	account_balance_trend,
 	bank_export_import,
 	bank_file_import_detail,
 	bank_file_import_list,
@@ -20,6 +21,8 @@ from . import (
 	flashcard_list,
 	flashcard_review,
 	flashcard_upsert,
+	job_execution_detail,
+	job_execution_list,
 	knowledge_playground,
 	knowledge_transaction_upsert,
 	maybe_list,
@@ -58,6 +61,7 @@ __all__ = [
 	'project_work_tree',
 	'maybe_list',
 	'monthly_report',
+	'account_balance_trend',
 	'project_create',
 	'project_detail',
 	'entity_list',
@@ -70,4 +74,6 @@ __all__ = [
 	'flashcard_list',
 	'flashcard_review',
 	'flashcard_upsert',
+	'job_execution_list',
+	'job_execution_detail',
 ]

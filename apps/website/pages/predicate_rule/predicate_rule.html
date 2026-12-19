@@ -11,8 +11,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>Predicate rules</h1>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 	<p>
 		A rule derives new facts from the ones you assert. Derived facts appear across the knowledge base
 		tagged <span class="implied-badge">implied</span>; delete a rule and they disappear (nothing is stored).
@@ -89,7 +89,7 @@
 	{% else %}
 		<p>No rules yet. Add one above to start deriving facts.</p>
 	{% endif %}
-</div>
+</article>
 
 <script>
 	// Tom Select for the two predicate pickers: pick an existing predicate or type a new one (committed on

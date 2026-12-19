@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="fixed-content">
-    <h1>Bank transaction #{{ bank_transaction.id }}</h1>
+<article class="sheet">
+    {% include "page_header/partial_page_header.html" %}
 
     <table class="horizontal">
         <tbody>
@@ -20,7 +20,7 @@
             </tr>
             <tr>
                 <th>Bank account</th>
-                <td>{{ bank_transaction.bank_account }}</td>
+                <td>{{ bank_transaction.file_import.bank_account }}</td>
             </tr>
             <tr>
                 <th>Imported in</th>
@@ -45,5 +45,5 @@
         </tbody>
     </table>
     
-</div>
+</article>
 {% endblock %}

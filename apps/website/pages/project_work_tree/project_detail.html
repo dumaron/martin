@@ -12,7 +12,7 @@
         <button type="submit">Update</button>
     </form>
 
-    {% include "quick_links/partial_quick_links.html" %}
+    <p><a href="{% url 'project_detail_page.main_render' project.id %}">Open full project page</a></p>
 
     <h4>Notes</h4>
     {% include "project_work_tree/partial_project_notes.html" with project=project %}

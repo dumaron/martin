@@ -14,6 +14,8 @@ from core.models import (
 	Flashcard,
 	FlashcardReview,
 	Inbox,
+	JobExecution,
+	JobExecutionLog,
 	Memory,
 	Project,
 	ProjectUpdate,
@@ -134,3 +136,28 @@ admin.site.register(Flashcard, FlashcardAdmin)
 admin.site.register(FlashcardReview, FlashcardReviewAdmin)
 admin.site.register(ProjectUpdate)
 admin.site.register(BankTransactionDescriptionHint)
+
+
+class JobExecutionLogInline(admin.TabularInline):
+	model = JobExecutionLog
+	extra = 0
+	can_delete = False
+	readonly_fields = ['created_at', 'level', 'message']
+
+	def has_add_permission(self, request, obj=None):
+		return False
+
+
+class JobExecutionAdmin(admin.ModelAdmin):
+	list_display = ['job_name', 'status', 'return_value', 'enqueued_at', 'started_at', 'finished_at']
+	list_filter = ['status', 'job_path']
+	inlines = [JobExecutionLogInline]
+
+	def has_add_permission(self, request):
+		return False
+
+	def has_change_permission(self, request, obj=None):
+		return False
+
+
+admin.site.register(JobExecution, JobExecutionAdmin)

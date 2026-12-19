@@ -8,7 +8,6 @@ from pydub import AudioSegment
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
 
-
 # Add the project root to Python path
 # I REALLY REALLY want to learn a proper way to fix this. Shipping it only because otherwise fly.io fails to start the server
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -26,7 +25,6 @@ django.setup()
 
 from core.integrations.openai import speech_to_text
 from core.models import Inbox
-
 
 # Define your bot token (you'll get this from BotFather)
 TOKEN = os.getenv('TELEGRAM_BOT_TOKEN')

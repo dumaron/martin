@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="fixed-content">
-	<h1>Create New Document</h1>
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
 
 	<form method="post" action="{% url 'document_create_page.actions.create_document' %}" enctype="multipart/form-data">
 		{% csrf_token %}
@@ -76,5 +76,5 @@
 		<button type="submit">Create Document</button>
 		<a href="{% url 'document_list_page.main_render' %}" class="spaced-left">Back to list</a>
 	</form>
-</div>
+</article>
 {% endblock %}

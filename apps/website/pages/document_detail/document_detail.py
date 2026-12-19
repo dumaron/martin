@@ -1,8 +1,10 @@
 import django_tables2 as tables
 from django.shortcuts import get_object_or_404, render
 
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Document, File
+from core.utils.fp import lmap
 
 
 class FileTable(tables.Table):
@@ -29,5 +31,19 @@ def main_render(request, document_id):
 	return render(
 		request,
 		'document_detail/document_detail.html',
-		{'document': document, 'files': files, 'files_table': files_table},
+		{
+			'document': document,
+			'files': files,
+			'files_table': files_table,
+			'page_header': page_header(
+				document.name,
+				links=[
+					connected('List', 'All documents', 'document_list_page.main_render'),
+					*lmap(
+						lambda event: connected('Event', f'EV-{event.id}', 'event_detail_page.main_render', event.id),
+						document.event_set.order_by('date'),
+					),
+				],
+			),
+		},
 	)
