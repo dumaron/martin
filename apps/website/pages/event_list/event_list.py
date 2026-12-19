@@ -1,7 +1,7 @@
 import django_tables2 as tables
 from django.shortcuts import render
 
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Event
 
@@ -33,8 +33,10 @@ def main_render(request):
 			'table': table,
 			'page_header': page_header(
 				'Events',
-				links=[connected('List', 'Documents', 'document_list_page.main_render')],
-				actions=[action('Add event', 'add', 'event_create_page.main_render')],
+				links=[
+					connected('List', 'Documents', 'document_list_page.main_render'),
+					connected('Create', 'Add event', 'event_create_page.main_render'),
+				],
 			),
 		},
 	)

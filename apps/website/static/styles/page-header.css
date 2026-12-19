@@ -9,56 +9,40 @@
     padding: 0;
     border: none;
     font-size: 28px;
-    font-weight: 400;
 }
 
 .page-header dl {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: .5rem 2rem;
+    gap: 6px;
     margin: 10px 0 0;
 }
 
 .page-header dl > div {
-    display: flex;
-    flex-direction: column;
+    position: relative;
+    padding: 3px 9px 4px;
+    background: var(--color-background-table-cell);
+}
+
+.page-header dl > div:hover {
+    background: var(--color-background-table-hover);
 }
 
 .page-header dt {
-    margin-bottom: 2px;
-    font-size: 11px;
+    margin-bottom: 1px;
+    font-size: 10px;
     text-transform: uppercase;
     letter-spacing: .06em;
     color: var(--color-text-muted);
 }
 
 .page-header dd {
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    min-height: 22px;
     margin: 0;
+    font-size: 13px;
 }
 
-.page-header .page-header-actions:not(:first-child) {
-    padding-left: 2rem;
-    border-left: 1px solid var(--color-border-secondary);
-}
-
-.page-header-actions a {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.page-header-actions svg {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-    fill: none;
-    stroke: var(--color-sidebar-marker);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.page-header dd a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }

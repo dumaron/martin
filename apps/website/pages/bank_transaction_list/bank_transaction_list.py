@@ -1,7 +1,7 @@
 import django_tables2 as tables
 from django.shortcuts import render
 
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import BankTransaction
 
@@ -35,8 +35,10 @@ def main_render(request):
 			'table': table,
 			'page_header': page_header(
 				'Bank transactions',
-				links=[connected('List', 'Bank imports', 'bank_file_import_list_page.main_render')],
-				actions=[action('Import bank file', 'upload', 'bank_export_import_page.main_render')],
+				links=[
+					connected('List', 'Bank imports', 'bank_file_import_list_page.main_render'),
+					connected('Create', 'Import bank file', 'bank_export_import_page.main_render'),
+				],
 			),
 		},
 	)

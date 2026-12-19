@@ -105,20 +105,20 @@ an action belongs to the page that triggers it, duplicated across pages if need 
 
 ### Page header
 
-A page opens with a header: its title, the pages connected to it, and its actions. Martin's pages form a graph
+A page opens with a header: its title and the pages connected to it. Martin's pages form a graph
 rather than a tree, so the header shows no breadcrumbs: a bank file import is connected both to the list of all
 imports and to its bank account, and neither is its parent. Each connected page has a `kind` (`List`,
-`Parent project`, `Bank account`…), and links of the same kind are shown together under one small grey label.
+`Parent project`, `Bank account`…), shown as a small grey label above the link; each link sits in its own block, in
+the grey of the table cells, and the whole block is clickable.
 
-The last group, "Actions", holds the pages that create or edit something: "Add X" on a list, "Edit X" on a
-detail. They are plain links like the others, told apart by a red icon (`add`, `edit` or `upload`). Creation
-pages are reached from these actions, not from the sidebar.
+Pages that create something are connected pages too, of kind `Create` ("Add X" on a list): creation pages
+are reached from there, not from the sidebar.
 
-Build the header in the view with `page_header`, `connected` and `action`
+Build the header in the view with `page_header` and `connected`
 (`apps/website/components/page_header/page_header.py`) and put it in the context under `page_header`:
 
 ```python
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 
 @page.main
 def main_render(request, bank_file_import_id):
@@ -127,8 +127,10 @@ def main_render(request, bank_file_import_id):
 		...,
 		'page_header': page_header(
 			f'Bank file import #{bank_file_import.id}',
-			links=[connected('List', 'All bank imports', 'bank_file_import_list_page.main_render')],
-			actions=[action('Import another file', 'upload', 'bank_export_import_page.main_render')],
+			links=[
+				connected('List', 'All bank imports', 'bank_file_import_list_page.main_render'),
+				connected('Create', 'Import another file', 'bank_export_import_page.main_render'),
+			],
 		),
 	})
 ```

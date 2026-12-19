@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.website.components.knowledge_graph import review_graph
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 from core.hkm.models import Transaction
@@ -9,19 +9,18 @@ from core.mutations import sync_generated_flashcards
 
 
 def _header(transaction):
-	edit_actions = (
+	draft_links = (
 		[]
 		if transaction.applied_at
 		else [
-			action(
-				'Edit draft', 'edit', 'knowledge_transaction_upsert_page.main_render', transaction_id=transaction.id
+			connected(
+				'Draft', 'Edit draft', 'knowledge_transaction_upsert_page.main_render', transaction_id=transaction.id
 			)
 		]
 	)
 	return page_header(
 		'Review draft',
-		links=[connected('List', 'Entities', 'entity_list_page.main_render')],
-		actions=edit_actions,
+		links=[connected('List', 'Entities', 'entity_list_page.main_render'), *draft_links],
 	)
 
 

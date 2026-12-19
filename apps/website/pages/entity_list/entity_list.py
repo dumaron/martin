@@ -1,6 +1,6 @@
 from django.shortcuts import render
 
-from apps.website.components.page_header import action, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core import hkm
 
@@ -16,7 +16,7 @@ def main_render(request):
 			'entities': hkm.get_all_entities(),
 			'page_header': page_header(
 				'Entities',
-				actions=[action('Add knowledge transaction', 'add', 'knowledge_transaction_upsert_page.main_render')],
+				links=[connected('Create', 'Add knowledge transaction', 'knowledge_transaction_upsert_page.main_render')],
 			),
 		},
 	)

@@ -1,7 +1,7 @@
 import django_tables2 as tables
 from django.shortcuts import get_object_or_404, render
 
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import BankFileImport, BankTransaction
 
@@ -55,8 +55,10 @@ def main_render(request, bank_file_import_id):
 			'time_window_days': time_window_days,
 			'page_header': page_header(
 				f'Bank file import #{bank_file_import.id}',
-				links=[connected('List', 'All bank imports', 'bank_file_import_list_page.main_render')],
-				actions=[action('Import another file', 'upload', 'bank_export_import_page.main_render')],
+				links=[
+					connected('List', 'All bank imports', 'bank_file_import_list_page.main_render'),
+					connected('Create', 'Import another file', 'bank_export_import_page.main_render'),
+				],
 			),
 		},
 	)

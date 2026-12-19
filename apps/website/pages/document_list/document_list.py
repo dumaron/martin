@@ -2,7 +2,7 @@ import django_tables2 as tables
 from django.db.models import Count
 from django.shortcuts import render
 
-from apps.website.components.page_header import action, connected, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Document
 
@@ -41,8 +41,10 @@ def main_render(request):
 			'table': table,
 			'page_header': page_header(
 				'Documents',
-				links=[connected('List', 'Events', 'event_list_page.main_render')],
-				actions=[action('Add document', 'add', 'document_create_page.main_render')],
+				links=[
+					connected('List', 'Events', 'event_list_page.main_render'),
+					connected('Create', 'Add document', 'document_create_page.main_render'),
+				],
 			),
 		},
 	)

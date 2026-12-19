@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from toolz import groupby
 
-from apps.website.components.page_header import action, page_header
+from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Project, Task
 
@@ -31,7 +31,7 @@ def main_render(request):
 			'orphan_tasks': orphan_tasks,
 			'page_header': page_header(
 				'Project work tree',
-				actions=[action('Add root project', 'add', 'project_create_page.main_render')],
+				links=[connected('Create', 'Add root project', 'project_create_page.main_render')],
 			),
 		},
 	)
