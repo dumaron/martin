@@ -47,7 +47,6 @@
     function setUpGuess(element) {
         const answer = document.querySelector('[data-location-answer]')
         const details = answer.closest('details')
-        const form = details.querySelector('form')
         const hint = document.querySelector('[data-location-hint]')
         const map = blankMap(element)
         let guess = null
@@ -58,8 +57,6 @@
             const latlng = event.latlng.wrap()
             if (guess) guess.setLatLng(latlng)
             else guess = dot(latlng, GUESSED).addTo(map)
-            form.elements.guess_latitude.value = latlng.lat
-            form.elements.guess_longitude.value = latlng.lng
         })
 
         details.querySelector('summary').addEventListener('click', (event) => {
@@ -77,16 +74,6 @@
             dot(truth, PICKED).addTo(map)
             L.polyline([guessed, truth], { color: '#fff', weight: 2, dashArray: '4 6' }).addTo(map)
             map.fitBounds(L.latLngBounds([guessed, truth]), { padding: [40, 40], maxZoom: 8 })
-
-            const kilometres = map.distance(guessed, truth) / 1000
-            const tolerance = parseFloat(answer.dataset.toleranceKm)
-            const distance = answer.querySelector('[data-location-distance]')
-            if (kilometres <= tolerance) {
-                distance.textContent = `Your guess was ${Math.round(kilometres)} km away: right.`
-                return
-            }
-            distance.textContent = `Your guess was ${Math.round(kilometres)} km away, more than ${tolerance} km: wrong.`
-            form.querySelectorAll('button[name="rating"]:not([value="1"])').forEach((button) => button.remove())
         })
     }
 
