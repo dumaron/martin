@@ -17,7 +17,9 @@ def _retract(subject, predicate, object_):
 
 def _active_cards():
 	return list(
-		Flashcard.objects.filter(archived_at=None).order_by('question').values_list('question', 'answer')
+		Flashcard.objects.filter(archived_at=None)
+		.order_by('content__question')
+		.values_list('content__question', 'content__answer')
 	)
 
 
@@ -26,8 +28,7 @@ class SyncGeneratedFlashcardsTest(TestCase):
 		self.generator = FlashcardGenerator.objects.create(
 			name='Authors',
 			query='$p, name, $name\n$p, ?wrote, $b',
-			question_template='Who wrote $b?',
-			answer_template='$name',
+			templates={'question': 'Who wrote $b?', 'answer': '$name'},
 		)
 		_apply(
 			[
@@ -50,7 +51,7 @@ class SyncGeneratedFlashcardsTest(TestCase):
 
 	def test_skips_cards_already_present(self):
 		"""A card with the same question and answer already exists, made by hand, so no generated copy is added, not even when the sync runs a second time."""
-		Flashcard.objects.create(question='Who wrote Solaris?', answer='Stanisław Lem')
+		Flashcard.objects.create(content={'question': 'Who wrote Solaris?', 'answer': 'Stanisław Lem'})
 
 		sync_generated_flashcards()
 		sync_generated_flashcards()
@@ -83,7 +84,7 @@ class SyncGeneratedFlashcardsTest(TestCase):
 
 	def test_never_archives_cards_made_by_hand(self):
 		"""A card made by hand is never archived, even though no generator produces it."""
-		Flashcard.objects.create(question='Who wrote Ficciones?', answer='Jorge Luis Borges')
+		Flashcard.objects.create(content={'question': 'Who wrote Ficciones?', 'answer': 'Jorge Luis Borges'})
 
 		sync_generated_flashcards()
 

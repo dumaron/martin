@@ -1,0 +1,18 @@
+<tr>
+	<th>{{ form.question.label_tag }}</th>
+	<td>
+		{{ form.question }}
+		{% if form.question.errors %}
+			<div class="form-error">{{ form.question.errors }}</div>
+		{% endif %}
+	</td>
+</tr>
+<tr>
+	<th>{{ form.answer.label_tag }}</th>
+	<td>
+		{{ form.answer }}
+		{% if form.answer.errors %}
+			<div class="form-error">{{ form.answer.errors }}</div>
+		{% endif %}
+	</td>
+</tr>

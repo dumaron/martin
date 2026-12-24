@@ -1,0 +1,23 @@
+<tr>
+	<th>{{ form.place.label_tag }}</th>
+	<td>
+		{{ form.place }}
+		{% if form.place.errors %}
+			<div class="form-error">{{ form.place.errors }}</div>
+		{% endif %}
+	</td>
+</tr>
+<tr>
+	<th><label for="{{ form.latitude.auto_id }}">Position:</label></th>
+	<td>
+		<div class="flashcard-map"
+			 data-location-picker
+			 data-latitude-input="{{ form.latitude.auto_id }}"
+			 data-longitude-input="{{ form.longitude.auto_id }}"></div>
+		<div class="flashcard-coordinates">{{ form.latitude }} {{ form.longitude }}</div>
+		{% if form.latitude.errors or form.longitude.errors %}
+			<div class="form-error">{{ form.latitude.errors }}{{ form.longitude.errors }}</div>
+		{% endif %}
+		<p class="form-help">Click the map to set the position, or type its coordinates.</p>
+	</td>
+</tr>

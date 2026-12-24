@@ -1,0 +1,17 @@
+.flashcard-map {
+    height: 360px;
+    margin: .5rem 0;
+    border: 1px solid var(--color-border-muted);
+    border-radius: 4px;
+    cursor: crosshair;
+}
+
+table.form .flashcard-map {
+    width: 340px;
+    height: 260px;
+    margin-top: 0;
+}
+
+table.form .flashcard-coordinates input {
+    width: 166px;
+}

@@ -1,10 +1,9 @@
-from django.core.exceptions import ValidationError
 from django.db import models
 
 from core import hkm
 from core.hkm.hkmq import VARIABLE
-
-TEMPLATES = ('question_template', 'answer_template')
+from core.models.flashcard_kind import KINDS, TEXT, Content, FlashcardKind
+from core.utils.fp import lmap
 
 
 def template_variables(template):
@@ -18,8 +17,8 @@ def fill(template, row):
 class FlashcardGenerator(models.Model):
 	name = models.CharField(max_length=200)
 	query = models.TextField()
-	question_template = models.TextField()
-	answer_template = models.TextField()
+	kind = models.CharField(max_length=40, default=TEXT.name)
+	templates = models.JSONField()
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	class Meta:
@@ -28,20 +27,21 @@ class FlashcardGenerator(models.Model):
 	def __str__(self):
 		return self.name
 
-	def clean(self):
+	def card_kind(self) -> FlashcardKind:
+		return KINDS[self.kind]
+
+	def template_errors(self) -> dict[str, str]:
 		try:
 			variables = set(hkm.query_variables(self.query))
 		except hkm.QueryError as error:
-			raise ValidationError({'query': str(error)})
+			return {'query': str(error)}
 
-		unknown = {field: template_variables(getattr(self, field)) - variables for field in TEMPLATES}
-		errors = {
+		unknown = {field: template_variables(template) - variables for field, template in self.templates.items()}
+		return {
 			field: f'Not in the query: ${", $".join(sorted(names))}' for field, names in unknown.items() if names
 		}
-		if errors:
-			raise ValidationError(errors)
 
-	def cards(self):
-		used = template_variables(self.question_template) | template_variables(self.answer_template)
+	def cards(self) -> list[Content]:
+		used = set().union(*map(template_variables, self.templates.values()))
 		rows = filter(lambda row: None not in map(row.get, used), hkm.run_query(self.query))
-		return set(map(lambda row: (fill(self.question_template, row), fill(self.answer_template, row)), rows))
+		return lmap(lambda row: {field: fill(template, row) for field, template in self.templates.items()}, rows)

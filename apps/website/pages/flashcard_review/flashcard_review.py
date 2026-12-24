@@ -17,7 +17,12 @@ def main_render(request):
 	flashcard = Flashcard.due_now(now=now).first()
 
 	if flashcard:
-		context = {'flashcard': flashcard, 'due_count': Flashcard.due_now(now=now).count()}
+		context = {
+			'flashcard': flashcard,
+			'due_count': Flashcard.due_now(now=now).count(),
+			'prompt_template': f'flashcard_review/partial_{flashcard.kind}_prompt.html',
+			'answer_template': f'flashcard_review/partial_{flashcard.kind}_answer.html',
+		}
 	else:
 		# This will have to be fixed in the future. The mental model of my approach should be to do one review session
 		# a day, so if we reach this branch we should probably forbid user from doing more reviews later today, and tell

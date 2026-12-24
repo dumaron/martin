@@ -10,7 +10,8 @@ from core.models import Flashcard
 
 class FlashcardTable(tables.Table):
 	id = tables.LinkColumn('flashcard_upsert_page.main_render', args=[tables.A('pk')], verbose_name='ID')
-	question = tables.Column(verbose_name='Question')
+	question = tables.Column(verbose_name='Card', empty_values=(), orderable=False)
+	kind = tables.Column(verbose_name='Kind')
 	state = tables.Column(verbose_name='State')
 	due = tables.DateTimeColumn(verbose_name='Due', format='Y-m-d H:i')
 	tags = tables.Column(verbose_name='Tags', empty_values=(), orderable=False)
@@ -18,10 +19,14 @@ class FlashcardTable(tables.Table):
 	class Meta:
 		model = Flashcard
 		template_name = 'django_tables2/table.html'
-		fields = ('id', 'question', 'state', 'due', 'tags')
+		fields = ('id', 'kind', 'state', 'due')
+		sequence = ('id', 'question', 'kind', 'state', 'due', 'tags')
 
-	def render_question(self, value):
-		return Truncator(value).chars(80)
+	def render_question(self, record):
+		return Truncator(str(record)).chars(80)
+
+	def render_kind(self, record):
+		return record.card_kind().label
 
 	def render_state(self, record):
 		return record.get_state_display()

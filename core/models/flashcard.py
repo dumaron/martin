@@ -1,10 +1,13 @@
 from datetime import datetime
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Case, DateTimeField, F, Q, When
 from django.db.models.functions import TruncDay
 from django.utils import timezone
 from taggit.managers import TaggableManager
+
+from core.models.flashcard_kind import KINDS, TEXT, FlashcardKind
 
 
 class Flashcard(models.Model):
@@ -14,8 +17,8 @@ class Flashcard(models.Model):
 		REVIEW = 2
 		RELEARNING = 3
 
-	question = models.TextField()
-	answer = models.TextField()
+	kind = models.CharField(max_length=40, default=TEXT.name)
+	content = models.JSONField()
 	tags = TaggableManager(blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 	generator = models.ForeignKey(
@@ -38,7 +41,19 @@ class Flashcard(models.Model):
 		db_table = 'flashcards'
 
 	def __str__(self):
-		return self.question
+		return self.card_kind().title(self.content)
+
+	def clean(self):
+		if self.kind not in KINDS:
+			raise ValidationError({'kind': f'Unknown flashcard kind: {self.kind}'})
+		if self.content is not None:
+			self.card_kind().clean(self.content)
+
+	def card_kind(self) -> FlashcardKind:
+		return KINDS[self.kind]
+
+	def identity(self) -> str:
+		return self.card_kind().identity(self.content)
 
 	@staticmethod
 	def due_now(now=None) -> models.QuerySet[Flashcard]:
