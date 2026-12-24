@@ -52,7 +52,7 @@ class Flashcard(models.Model):
 	def card_kind(self) -> FlashcardKind:
 		return KINDS[self.kind]
 
-	def identity(self) -> tuple[str | float, ...]:
+	def identity(self) -> str:
 		return self.card_kind().identity(self.content)
 
 	@staticmethod
