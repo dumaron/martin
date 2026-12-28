@@ -43,6 +43,7 @@ def main_render(request):
 				'Review',
 				links=[
 					connected('List', 'All flashcards', 'flashcard_list_page.main_render'),
+					connected('Workflow', 'Learn the next lesson', 'learn_lessons_page.main_render'),
 					connected('Create', 'Add flashcard', 'flashcard_upsert_page.main_render'),
 				],
 			),

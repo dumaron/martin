@@ -150,6 +150,18 @@
                     Knowledge
                     <ul>
                         <li>
+                            <a href="{% url 'learn_lessons_page.main_render' %}"
+                               class="{% active request 'learn_lessons_page.main_render' %}">
+                                Learn
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'deck_list_page.main_render' %}"
+                               class="{% active request 'deck_list_page.main_render' %}">
+                                Decks
+                            </a>
+                        </li>
+                        <li>
                             <a href="{% url 'entity_list_page.main_render' %}"
                                class="{% active request 'entity_list_page.main_render' %}">
                                 Entities

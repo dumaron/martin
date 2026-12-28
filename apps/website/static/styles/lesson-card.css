@@ -1,0 +1,19 @@
+.lesson-card {
+    margin: 1rem 0 1.5rem;
+}
+
+.lesson-card p {
+    margin: 0 0 .75rem;
+    font-size: 1.3rem;
+    white-space: pre-line;
+}
+
+.lesson-card img {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+}
+
+.lesson-card .flashcard-map {
+    cursor: grab;
+}

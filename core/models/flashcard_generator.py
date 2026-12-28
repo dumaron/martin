@@ -3,7 +3,7 @@ from django.db import models
 from core import hkm
 from core.hkm.hkmq import VARIABLE
 from core.models.flashcard_kind import KINDS, TEXT, Content, FlashcardKind
-from core.utils.fp import lmap
+from core.utils.fp import lfilter
 
 
 def template_variables(template):
@@ -16,6 +16,9 @@ def fill(template, row):
 
 class FlashcardGenerator(models.Model):
 	name = models.CharField(max_length=200)
+	deck = models.ForeignKey(
+		'core.Deck', on_delete=models.SET_NULL, blank=True, null=True, related_name='generators'
+	)
 	query = models.TextField()
 	kind = models.CharField(max_length=40, default=TEXT.name)
 	templates = models.JSONField()
@@ -44,4 +47,10 @@ class FlashcardGenerator(models.Model):
 	def cards(self) -> list[Content]:
 		used = set().union(*map(template_variables, self.templates.values()))
 		rows = filter(lambda row: None not in map(row.get, used), hkm.run_query(self.query))
-		return lmap(lambda row: {field: fill(template, row) for field, template in self.templates.items()}, rows)
+		contents = map(
+			lambda row: self.card_kind().parse(
+				{field: fill(template, row) for field, template in self.templates.items()}
+			),
+			rows,
+		)
+		return lfilter(lambda content: content is not None, contents)

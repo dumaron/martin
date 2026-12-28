@@ -1,0 +1,89 @@
+Write a deck of short lessons for Martin, my learning app.
+
+I do one or two lessons a day. A lesson covers one item of the topic (one capital, one president) with 3 to 5 cards. A card is one small page: a sentence or two, sometimes with an image or a point on a map. When I complete a lesson, the facts of its cards are added to my knowledge graph, and generators turn them into flashcards.
+
+WHAT TO DELIVER
+A zip with a file named deck.json and a folder named images, if any card has one.
+
+EXAMPLE OF deck.json
+{
+	"key": "world-capitals",
+	"name": "World capitals",
+	"generators": [
+		{
+			"name": "Capital of a country",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$country, name, $country_name",
+			"templates": { "question": "What is the capital of $country_name?", "answer": "$city_name" }
+		},
+		{
+			"name": "Capitals on the map",
+			"kind": "location",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, latitude, $latitude\n$city, longitude, $longitude",
+			"templates": { "place": "$city_name", "latitude": "$latitude", "longitude": "$longitude" }
+		}
+	],
+	"lessons": [
+		{
+			"key": "rome",
+			"title": "Rome",
+			"cards": [
+				{
+					"text": "Rome is the capital of Italy.",
+					"image": "images/italy-flag.png",
+					"facts": [
+						[":rome", "name", "Rome"],
+						[":italy", "name", "Italy"],
+						[":rome", "capital_of", ":italy"]
+					]
+				},
+				{
+					"text": "Rome lies in central Italy, on the river Tiber.",
+					"location": { "latitude": 41.9028, "longitude": 12.4964 },
+					"facts": [
+						[":rome", "latitude", "41.9028"],
+						[":rome", "longitude", "12.4964"]
+					]
+				}
+			]
+		}
+	]
+}
+
+CARDS
+- Write in English, in short and plain sentences.
+- One idea per card, and only things you are sure of. Leave out what you cannot verify.
+- "image" and "location" are optional. Images are png, jpg, webp or gif, with simple lowercase file names.
+
+FACTS
+- A fact is [subject, predicate, object], and all three are strings, numbers included.
+- The text of a card must say every fact the card holds.
+- Things are written :like_this, in lowercase, and have a "name" fact. Values are plain text.
+- Dates are written 1534-12-06, or 1534 when only the year is known.
+- Coordinates are two facts, latitude and longitude, in decimal degrees with a point. They must match the "location" of the card.
+- Reuse the things and the predicates listed at the end. Make a new one only when none of them fits, and use it in the same way in the whole deck.
+
+GENERATORS
+- A generator makes one flashcard for each result of its query. Every predicate worth remembering needs one, and one generator serves the whole deck.
+- Each line of a query is "subject, predicate, object", and names starting with $ are variables. A ? before a predicate makes its line optional.
+- Kind "text" has the templates question and answer. Kind "location" has place, latitude and longitude, and asks to find the place on a map.
+- Don't repeat the generators listed at the end.
+
+KEYS
+- Keys are lowercase words joined by hyphens. When you correct a deck, keep the keys it has.
+
+PREDICATES ALREADY IN USE
+{% for predicate in predicates %}{{ predicate }}
+{% empty %}none
+{% endfor %}
+THINGS ALREADY IN USE
+{% for entity in entities %}{{ entity }}
+{% empty %}none
+{% endfor %}
+GENERATORS ALREADY IN USE
+{% for generator in generators %}{{ generator.name }} ({{ generator.kind }})
+{{ generator.query }}
+
+{% empty %}none
+{% endfor %}
+TOPIC OF THE DECK

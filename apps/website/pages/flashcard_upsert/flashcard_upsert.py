@@ -6,6 +6,7 @@ from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import Flashcard
 from core.models.flashcard_kind import KINDS, LOCATION, TEXT, FlashcardKind
+from core.utils.fp import first
 
 
 class FlashcardForm(forms.ModelForm):
@@ -26,6 +27,11 @@ class FlashcardForm(forms.ModelForm):
 		if not self.errors:
 			self.instance.kind = self.kind.name
 			self.instance.content = {field: cleaned_data[field] for field in self.kind.fields}
+			twin = self.instance.structurally_identical().first()
+			if twin:
+				self.add_error(
+					first(list(self.kind.fields)), f'Flashcard #{twin.id} is structurally identical to this one'
+				)
 		return cleaned_data
 
 

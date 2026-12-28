@@ -1,0 +1,748 @@
+{
+	"key": "world-capitals",
+	"name": "World capitals",
+	"generators": [
+		{
+			"name": "Capital of a country",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$country, name, $country_name",
+			"templates": {
+				"question": "What is the capital of $country_name?",
+				"answer": "$city_name"
+			}
+		},
+		{
+			"name": "Capitals on the map",
+			"kind": "location",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, latitude, $latitude\n$city, longitude, $longitude",
+			"templates": {
+				"place": "$city_name",
+				"latitude": "$latitude",
+				"longitude": "$longitude"
+			}
+		},
+		{
+			"name": "River of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, lies_on, $river\n$river, name, $river_name",
+			"templates": {
+				"question": "Which river flows through $city_name?",
+				"answer": "$river_name"
+			}
+		},
+		{
+			"name": "Foundation of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, founded_on, $date",
+			"templates": {
+				"question": "When was $city_name founded?",
+				"answer": "$date"
+			}
+		},
+		{
+			"name": "Former name of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, former_name, $former_name",
+			"templates": {
+				"question": "What was $city_name called before?",
+				"answer": "$former_name"
+			}
+		},
+		{
+			"name": "Start of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, became_capital_on, $date",
+			"templates": {
+				"question": "When did $city_name become the capital?",
+				"answer": "$date"
+			}
+		},
+		{
+			"name": "Previous capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, replaced_as_capital, $previous\n$previous, name, $previous_name",
+			"templates": {
+				"question": "Which city was the capital before $city_name?",
+				"answer": "$previous_name"
+			}
+		},
+		{
+			"name": "Meaning of the name of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, name_means, $meaning",
+			"templates": {
+				"question": "What does the name $city_name mean?",
+				"answer": "$meaning"
+			}
+		}
+	],
+	"lessons": [
+		{
+			"key": "rome",
+			"title": "Rome",
+			"cards": [
+				{
+					"text": "Rome is the capital of Italy.",
+					"image": "images/italy-flag.png",
+					"facts": [
+						[":rome", "name", "Rome"],
+						[":italy", "name", "Italy"],
+						[":rome", "capital_of", ":italy"]
+					]
+				},
+				{
+					"text": "Rome lies in central Italy, on the river Tiber.",
+					"location": { "latitude": 41.8931, "longitude": 12.4828 },
+					"facts": [
+						[":rome", "latitude", "41.8931"],
+						[":rome", "longitude", "12.4828"],
+						[":rome", "lies_on", ":tiber"],
+						[":tiber", "name", "Tiber"]
+					]
+				},
+				{
+					"text": "According to legend, Romulus founded Rome in 753 BC.",
+					"facts": [
+						[":rome", "founded_on", "753 BC"]
+					]
+				},
+				{
+					"text": "Rome became the capital of Italy in 1871. Before that, the capital was Florence.",
+					"facts": [
+						[":rome", "became_capital_on", "1871"],
+						[":rome", "replaced_as_capital", ":florence"],
+						[":florence", "name", "Florence"]
+					]
+				}
+			]
+		},
+		{
+			"key": "canberra",
+			"title": "Canberra",
+			"cards": [
+				{
+					"text": "Canberra is the capital of Australia.",
+					"image": "images/australia-flag.png",
+					"facts": [
+						[":canberra", "name", "Canberra"],
+						[":australia", "name", "Australia"],
+						[":canberra", "capital_of", ":australia"]
+					]
+				},
+				{
+					"text": "Canberra lies inland, in the south-east of Australia. It was a compromise between two rivals, Sydney and Melbourne.",
+					"location": { "latitude": -35.2931, "longitude": 149.1269 },
+					"facts": [
+						[":canberra", "latitude", "-35.2931"],
+						[":canberra", "longitude", "149.1269"]
+					]
+				},
+				{
+					"text": "Canberra was built from nothing to be the capital. It was founded on 12 March 1913.",
+					"facts": [
+						[":canberra", "founded_on", "1913-03-12"]
+					]
+				},
+				{
+					"text": "Canberra became the capital in 1927. Until then, the government sat in Melbourne.",
+					"facts": [
+						[":canberra", "became_capital_on", "1927"],
+						[":canberra", "replaced_as_capital", ":melbourne"],
+						[":melbourne", "name", "Melbourne"]
+					]
+				}
+			]
+		},
+		{
+			"key": "quito",
+			"title": "Quito",
+			"cards": [
+				{
+					"text": "Quito is the capital of Ecuador.",
+					"facts": [
+						[":quito", "name", "Quito"],
+						[":ecuador", "name", "Ecuador"],
+						[":quito", "capital_of", ":ecuador"]
+					]
+				},
+				{
+					"text": "Quito lies high in the Andes, just south of the equator.",
+					"location": { "latitude": -0.22, "longitude": -78.5125 },
+					"facts": [
+						[":quito", "latitude", "-0.22"],
+						[":quito", "longitude", "-78.5125"]
+					]
+				},
+				{
+					"text": "The Spanish founded Quito on 6 December 1534. Before them, the Incas ruled the area.",
+					"facts": [
+						[":quito", "founded_on", "1534-12-06"]
+					]
+				}
+			]
+		},
+		{
+			"key": "ankara",
+			"title": "Ankara",
+			"cards": [
+				{
+					"text": "Ankara is the capital of Turkey.",
+					"image": "images/turkey-flag.png",
+					"facts": [
+						[":ankara", "name", "Ankara"],
+						[":turkey", "name", "Turkey"],
+						[":ankara", "capital_of", ":turkey"]
+					]
+				},
+				{
+					"text": "Ankara lies inland, in the centre of Anatolia, the Asian part of Turkey.",
+					"location": { "latitude": 39.9358, "longitude": 32.8387 },
+					"facts": [
+						[":ankara", "latitude", "39.9358"],
+						[":ankara", "longitude", "32.8387"]
+					]
+				},
+				{
+					"text": "Ankara was once called Angora.",
+					"facts": [
+						[":ankara", "former_name", "Angora"]
+					]
+				},
+				{
+					"text": "Ankara became the capital on 13 October 1923. Before that, the capital was Istanbul.",
+					"facts": [
+						[":ankara", "became_capital_on", "1923-10-13"],
+						[":ankara", "replaced_as_capital", ":istanbul"],
+						[":istanbul", "name", "Istanbul"]
+					]
+				}
+			]
+		},
+		{
+			"key": "tokyo",
+			"title": "Tokyo",
+			"cards": [
+				{
+					"text": "Tokyo is the capital of Japan.",
+					"image": "images/japan-flag.png",
+					"facts": [
+						[":tokyo", "name", "Tokyo"],
+						[":japan", "name", "Japan"],
+						[":tokyo", "capital_of", ":japan"]
+					]
+				},
+				{
+					"text": "Tokyo lies on Tokyo Bay, on Honshu, the largest island of Japan.",
+					"location": { "latitude": 35.6894, "longitude": 139.6917 },
+					"facts": [
+						[":tokyo", "latitude", "35.6894"],
+						[":tokyo", "longitude", "139.6917"]
+					]
+				},
+				{
+					"text": "Until 1868 Tokyo was called Edo. The new name means \"eastern capital\".",
+					"facts": [
+						[":tokyo", "former_name", "Edo"],
+						[":tokyo", "name_means", "Eastern capital"]
+					]
+				},
+				{
+					"text": "Before Tokyo, the capital was Kyoto. It had been the capital for more than a thousand years.",
+					"facts": [
+						[":tokyo", "replaced_as_capital", ":kyoto"],
+						[":kyoto", "name", "Kyoto"]
+					]
+				}
+			]
+		},
+		{
+			"key": "ottawa",
+			"title": "Ottawa",
+			"cards": [
+				{
+					"text": "Ottawa is the capital of Canada.",
+					"image": "images/canada-flag.png",
+					"facts": [
+						[":ottawa", "name", "Ottawa"],
+						[":canada", "name", "Canada"],
+						[":ottawa", "capital_of", ":canada"]
+					]
+				},
+				{
+					"text": "Ottawa lies in Ontario. On the other side of the Ottawa River is Quebec.",
+					"location": { "latitude": 45.4247, "longitude": -75.695 },
+					"facts": [
+						[":ottawa", "latitude", "45.4247"],
+						[":ottawa", "longitude", "-75.695"]
+					]
+				},
+				{
+					"text": "Ottawa was founded in 1826.",
+					"facts": [
+						[":ottawa", "founded_on", "1826"]
+					]
+				},
+				{
+					"text": "Until 1855 Ottawa was called Bytown.",
+					"facts": [
+						[":ottawa", "former_name", "Bytown"]
+					]
+				}
+			]
+		},
+		{
+			"key": "paris",
+			"title": "Paris",
+			"cards": [
+				{
+					"text": "Paris is the capital of France.",
+					"image": "images/france-flag.png",
+					"facts": [
+						[":paris", "name", "Paris"],
+						[":france", "name", "France"],
+						[":paris", "capital_of", ":france"]
+					]
+				},
+				{
+					"text": "Paris lies in the north of France, on the river Seine.",
+					"location": { "latitude": 48.8567, "longitude": 2.3522 },
+					"facts": [
+						[":paris", "latitude", "48.8567"],
+						[":paris", "longitude", "2.3522"],
+						[":paris", "lies_on", ":seine"],
+						[":seine", "name", "Seine"]
+					]
+				},
+				{
+					"text": "The Romans called the city Lutetia. The name Paris comes from the Parisii, the Gauls who lived there.",
+					"facts": [
+						[":paris", "former_name", "Lutetia"]
+					]
+				}
+			]
+		},
+		{
+			"key": "abuja",
+			"title": "Abuja",
+			"cards": [
+				{
+					"text": "Abuja is the capital of Nigeria.",
+					"image": "images/nigeria-flag.png",
+					"facts": [
+						[":abuja", "name", "Abuja"],
+						[":nigeria", "name", "Nigeria"],
+						[":abuja", "capital_of", ":nigeria"]
+					]
+				},
+				{
+					"text": "Abuja lies in the centre of Nigeria. The place was chosen as a sign of neutrality and unity.",
+					"location": { "latitude": 9.0556, "longitude": 7.4914 },
+					"facts": [
+						[":abuja", "latitude", "9.0556"],
+						[":abuja", "longitude", "7.4914"]
+					]
+				},
+				{
+					"text": "Abuja became the capital on 12 December 1991. Before that, the capital was Lagos, the largest city of Nigeria.",
+					"facts": [
+						[":abuja", "became_capital_on", "1991-12-12"],
+						[":abuja", "replaced_as_capital", ":lagos"],
+						[":lagos", "name", "Lagos"]
+					]
+				}
+			]
+		},
+		{
+			"key": "stockholm",
+			"title": "Stockholm",
+			"cards": [
+				{
+					"text": "Stockholm is the capital of Sweden.",
+					"image": "images/sweden-flag.png",
+					"facts": [
+						[":stockholm", "name", "Stockholm"],
+						[":sweden", "name", "Sweden"],
+						[":stockholm", "capital_of", ":sweden"]
+					]
+				},
+				{
+					"text": "Stockholm is spread over fourteen islands, where Lake Mälaren flows into the Baltic Sea.",
+					"location": { "latitude": 59.3294, "longitude": 18.0686 },
+					"facts": [
+						[":stockholm", "latitude", "59.3294"],
+						[":stockholm", "longitude", "18.0686"]
+					]
+				},
+				{
+					"text": "Birger Jarl, a Swedish statesman, founded Stockholm in 1252.",
+					"facts": [
+						[":stockholm", "founded_on", "1252"]
+					]
+				}
+			]
+		},
+		{
+			"key": "bogota",
+			"title": "Bogotá",
+			"cards": [
+				{
+					"text": "Bogotá is the capital of Colombia.",
+					"image": "images/colombia-flag.png",
+					"facts": [
+						[":bogota", "name", "Bogotá"],
+						[":colombia", "name", "Colombia"],
+						[":bogota", "capital_of", ":colombia"]
+					]
+				},
+				{
+					"text": "Bogotá lies in the Andes, about 2,640 metres above the sea. Only two capitals in the world are higher.",
+					"location": { "latitude": 4.6097, "longitude": -74.0818 },
+					"facts": [
+						[":bogota", "latitude", "4.6097"],
+						[":bogota", "longitude", "-74.0818"]
+					]
+				},
+				{
+					"text": "Gonzalo Jiménez de Quesada, a Spanish conquistador, founded Bogotá on 6 August 1538.",
+					"facts": [
+						[":bogota", "founded_on", "1538-08-06"]
+					]
+				}
+			]
+		},
+		{
+			"key": "bangkok",
+			"title": "Bangkok",
+			"cards": [
+				{
+					"text": "Bangkok is the capital of Thailand.",
+					"image": "images/thailand-flag.png",
+					"facts": [
+						[":bangkok", "name", "Bangkok"],
+						[":thailand", "name", "Thailand"],
+						[":bangkok", "capital_of", ":thailand"]
+					]
+				},
+				{
+					"text": "Bangkok lies on the river Chao Phraya, not far from the Gulf of Thailand.",
+					"location": { "latitude": 13.75, "longitude": 100.5167 },
+					"facts": [
+						[":bangkok", "latitude", "13.75"],
+						[":bangkok", "longitude", "100.5167"],
+						[":bangkok", "lies_on", ":chao_phraya"],
+						[":chao_phraya", "name", "Chao Phraya"]
+					]
+				},
+				{
+					"text": "Bangkok became the capital in 1782, under King Rama I. Before that, the capital was Thonburi, on the other bank of the river.",
+					"facts": [
+						[":bangkok", "became_capital_on", "1782"],
+						[":bangkok", "replaced_as_capital", ":thonburi"],
+						[":thonburi", "name", "Thonburi"]
+					]
+				}
+			]
+		},
+		{
+			"key": "berlin",
+			"title": "Berlin",
+			"cards": [
+				{
+					"text": "Berlin is the capital of Germany.",
+					"image": "images/germany-flag.png",
+					"facts": [
+						[":berlin", "name", "Berlin"],
+						[":germany", "name", "Germany"],
+						[":berlin", "capital_of", ":germany"]
+					]
+				},
+				{
+					"text": "Berlin lies in the north-east of Germany, on the river Spree.",
+					"location": { "latitude": 52.5167, "longitude": 13.3833 },
+					"facts": [
+						[":berlin", "latitude", "52.5167"],
+						[":berlin", "longitude", "13.3833"],
+						[":berlin", "lies_on", ":spree"],
+						[":spree", "name", "Spree"]
+					]
+				},
+				{
+					"text": "While Germany was divided, the capital of West Germany was Bonn. Berlin took its place after the reunification of 1990.",
+					"facts": [
+						[":berlin", "replaced_as_capital", ":bonn"],
+						[":bonn", "name", "Bonn"]
+					]
+				}
+			]
+		},
+		{
+			"key": "dakar",
+			"title": "Dakar",
+			"cards": [
+				{
+					"text": "Dakar is the capital of Senegal.",
+					"image": "images/senegal-flag.png",
+					"facts": [
+						[":dakar", "name", "Dakar"],
+						[":senegal", "name", "Senegal"],
+						[":dakar", "capital_of", ":senegal"]
+					]
+				},
+				{
+					"text": "Dakar lies on the Cap-Vert peninsula, the westernmost point of mainland Africa.",
+					"location": { "latitude": 14.6726, "longitude": -17.432 },
+					"facts": [
+						[":dakar", "latitude", "14.6726"],
+						[":dakar", "longitude", "-17.432"]
+					]
+				},
+				{
+					"text": "Dakar grew from a military post that the French founded in 1857.",
+					"facts": [
+						[":dakar", "founded_on", "1857"]
+					]
+				},
+				{
+					"text": "Before Dakar, the capital was Saint-Louis, further north on the coast.",
+					"facts": [
+						[":dakar", "replaced_as_capital", ":saint_louis"],
+						[":saint_louis", "name", "Saint-Louis"]
+					]
+				}
+			]
+		},
+		{
+			"key": "warsaw",
+			"title": "Warsaw",
+			"cards": [
+				{
+					"text": "Warsaw is the capital of Poland.",
+					"image": "images/poland-flag.png",
+					"facts": [
+						[":warsaw", "name", "Warsaw"],
+						[":poland", "name", "Poland"],
+						[":warsaw", "capital_of", ":poland"]
+					]
+				},
+				{
+					"text": "Warsaw lies in east-central Poland, on the river Vistula.",
+					"location": { "latitude": 52.23, "longitude": 21.0111 },
+					"facts": [
+						[":warsaw", "latitude", "52.23"],
+						[":warsaw", "longitude", "21.0111"],
+						[":warsaw", "lies_on", ":vistula"],
+						[":vistula", "name", "Vistula"]
+					]
+				},
+				{
+					"text": "Before Warsaw, the capital was Kraków. King Sigismund III moved his court to Warsaw in 1596.",
+					"facts": [
+						[":warsaw", "replaced_as_capital", ":krakow"],
+						[":krakow", "name", "Kraków"]
+					]
+				}
+			]
+		},
+		{
+			"key": "santiago",
+			"title": "Santiago",
+			"cards": [
+				{
+					"text": "Santiago is the capital of Chile.",
+					"image": "images/chile-flag.png",
+					"facts": [
+						[":santiago", "name", "Santiago"],
+						[":chile", "name", "Chile"],
+						[":santiago", "capital_of", ":chile"]
+					]
+				},
+				{
+					"text": "Santiago lies in the middle of Chile, in a valley between the Andes and the mountains of the coast.",
+					"location": { "latitude": -33.4375, "longitude": -70.65 },
+					"facts": [
+						[":santiago", "latitude", "-33.4375"],
+						[":santiago", "longitude", "-70.65"]
+					]
+				},
+				{
+					"text": "Pedro de Valdivia, a Spanish conquistador, founded Santiago on 12 February 1541.",
+					"facts": [
+						[":santiago", "founded_on", "1541-02-12"]
+					]
+				}
+			]
+		},
+		{
+			"key": "helsinki",
+			"title": "Helsinki",
+			"cards": [
+				{
+					"text": "Helsinki is the capital of Finland.",
+					"image": "images/finland-flag.png",
+					"facts": [
+						[":helsinki", "name", "Helsinki"],
+						[":finland", "name", "Finland"],
+						[":helsinki", "capital_of", ":finland"]
+					]
+				},
+				{
+					"text": "Helsinki lies on the south coast of Finland. Across the sea, 80 kilometres away, is Tallinn.",
+					"location": { "latitude": 60.1708, "longitude": 24.9375 },
+					"facts": [
+						[":helsinki", "latitude", "60.1708"],
+						[":helsinki", "longitude", "24.9375"]
+					]
+				},
+				{
+					"text": "King Gustav I of Sweden founded Helsinki on 12 June 1550, as a trading town.",
+					"facts": [
+						[":helsinki", "founded_on", "1550-06-12"]
+					]
+				},
+				{
+					"text": "Helsinki became the capital in 1812. Before that, the capital was Turku.",
+					"facts": [
+						[":helsinki", "became_capital_on", "1812"],
+						[":helsinki", "replaced_as_capital", ":turku"],
+						[":turku", "name", "Turku"]
+					]
+				}
+			]
+		},
+		{
+			"key": "hanoi",
+			"title": "Hanoi",
+			"cards": [
+				{
+					"text": "Hanoi is the capital of Vietnam.",
+					"image": "images/vietnam-flag.png",
+					"facts": [
+						[":hanoi", "name", "Hanoi"],
+						[":vietnam", "name", "Vietnam"],
+						[":hanoi", "capital_of", ":vietnam"]
+					]
+				},
+				{
+					"text": "Hanoi lies in the north of Vietnam, on the Red River.",
+					"location": { "latitude": 21.0245, "longitude": 105.8412 },
+					"facts": [
+						[":hanoi", "latitude", "21.0245"],
+						[":hanoi", "longitude", "105.8412"],
+						[":hanoi", "lies_on", ":red_river"],
+						[":red_river", "name", "Red River"]
+					]
+				},
+				{
+					"text": "Emperor Lý Thái Tổ founded the city in 1010, as his capital.",
+					"facts": [
+						[":hanoi", "founded_on", "1010"]
+					]
+				},
+				{
+					"text": "He called it Thăng Long, which means \"ascending dragon\".",
+					"facts": [
+						[":hanoi", "former_name", "Thăng Long"]
+					]
+				}
+			]
+		},
+		{
+			"key": "dublin",
+			"title": "Dublin",
+			"cards": [
+				{
+					"text": "Dublin is the capital of Ireland.",
+					"image": "images/ireland-flag.png",
+					"facts": [
+						[":dublin", "name", "Dublin"],
+						[":ireland", "name", "Ireland"],
+						[":dublin", "capital_of", ":ireland"]
+					]
+				},
+				{
+					"text": "Dublin lies on the east coast of Ireland, at the mouth of the river Liffey.",
+					"location": { "latitude": 53.3497, "longitude": -6.2603 },
+					"facts": [
+						[":dublin", "latitude", "53.3497"],
+						[":dublin", "longitude", "-6.2603"],
+						[":dublin", "lies_on", ":liffey"],
+						[":liffey", "name", "Liffey"]
+					]
+				},
+				{
+					"text": "The name Dublin means \"black pool\". It was a dark pool in the river, where ships used to moor.",
+					"facts": [
+						[":dublin", "name_means", "Black pool"]
+					]
+				}
+			]
+		},
+		{
+			"key": "accra",
+			"title": "Accra",
+			"cards": [
+				{
+					"text": "Accra is the capital of Ghana.",
+					"image": "images/ghana-flag.png",
+					"facts": [
+						[":accra", "name", "Accra"],
+						[":ghana", "name", "Ghana"],
+						[":accra", "capital_of", ":ghana"]
+					]
+				},
+				{
+					"text": "Accra lies on the south coast of Ghana, on the Gulf of Guinea.",
+					"location": { "latitude": 5.556, "longitude": -0.1969 },
+					"facts": [
+						[":accra", "latitude", "5.556"],
+						[":accra", "longitude", "-0.1969"]
+					]
+				},
+				{
+					"text": "Accra became the capital in 1877, when Ghana was a British colony called Gold Coast. Before that, the capital was Cape Coast.",
+					"facts": [
+						[":accra", "became_capital_on", "1877"],
+						[":accra", "replaced_as_capital", ":cape_coast"],
+						[":cape_coast", "name", "Cape Coast"]
+					]
+				}
+			]
+		},
+		{
+			"key": "havana",
+			"title": "Havana",
+			"cards": [
+				{
+					"text": "Havana is the capital of Cuba.",
+					"image": "images/cuba-flag.png",
+					"facts": [
+						[":havana", "name", "Havana"],
+						[":cuba", "name", "Cuba"],
+						[":havana", "capital_of", ":cuba"]
+					]
+				},
+				{
+					"text": "Havana lies on the north coast of Cuba, across the sea from Florida.",
+					"location": { "latitude": 23.1367, "longitude": -82.3589 },
+					"facts": [
+						[":havana", "latitude", "23.1367"],
+						[":havana", "longitude", "-82.3589"]
+					]
+				},
+				{
+					"text": "The Spanish founded Havana in 1519.",
+					"facts": [
+						[":havana", "founded_on", "1519"]
+					]
+				},
+				{
+					"text": "Before Havana, the capital was Santiago de Cuba, at the other end of the island.",
+					"facts": [
+						[":havana", "replaced_as_capital", ":santiago_de_cuba"],
+						[":santiago_de_cuba", "name", "Santiago de Cuba"]
+					]
+				}
+			]
+		}
+	]
+}

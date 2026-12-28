@@ -1,0 +1,131 @@
+{
+	"key": "world-capitals",
+	"name": "World capitals",
+	"generators": [
+		{
+			"name": "Capital of a country",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$country, name, $country_name",
+			"templates": {
+				"question": "What is the capital of $country_name?",
+				"answer": "$city_name"
+			}
+		},
+		{
+			"name": "Capitals on the map",
+			"kind": "location",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, latitude, $latitude\n$city, longitude, $longitude",
+			"templates": {
+				"place": "$city_name",
+				"latitude": "$latitude",
+				"longitude": "$longitude"
+			}
+		},
+		{
+			"name": "Foundation of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, founded_on, $date",
+			"templates": {
+				"question": "When was $city_name founded?",
+				"answer": "$date"
+			}
+		},
+		{
+			"name": "Former name of a capital",
+			"kind": "text",
+			"query": "$city, capital_of, $country\n$city, name, $city_name\n$city, former_name, $former_name",
+			"templates": {
+				"question": "What was $city_name called before?",
+				"answer": "$former_name"
+			}
+		}
+	],
+	"lessons": [
+		{
+			"key": "rome",
+			"title": "Rome",
+			"cards": [
+				{
+					"text": "Rome is the capital of Italy.",
+					"image": "images/italy-flag.png",
+					"facts": [
+						[":rome", "name", "Rome"],
+						[":italy", "name", "Italy"],
+						[":rome", "capital_of", ":italy"]
+					]
+				},
+				{
+					"text": "Rome lies in central Italy, on the river Tiber.",
+					"location": { "latitude": 41.9028, "longitude": 12.4964 },
+					"facts": [
+						[":rome", "latitude", "41.9028"],
+						[":rome", "longitude", "12.4964"]
+					]
+				},
+				{
+					"text": "According to legend, Romulus founded Rome in 753 BC.",
+					"facts": [
+						[":rome", "founded_on", "753 BC"]
+					]
+				}
+			]
+		},
+		{
+			"key": "tokyo",
+			"title": "Tokyo",
+			"cards": [
+				{
+					"text": "Tokyo is the capital of Japan.",
+					"image": "images/japan-flag.png",
+					"facts": [
+						[":tokyo", "name", "Tokyo"],
+						[":japan", "name", "Japan"],
+						[":tokyo", "capital_of", ":japan"]
+					]
+				},
+				{
+					"text": "Tokyo lies on the east coast of Honshu, the largest island of Japan.",
+					"location": { "latitude": 35.6762, "longitude": 139.6503 },
+					"facts": [
+						[":tokyo", "latitude", "35.6762"],
+						[":tokyo", "longitude", "139.6503"]
+					]
+				},
+				{
+					"text": "Until 1868 Tokyo was called Edo. The new name means \"eastern capital\".",
+					"facts": [
+						[":tokyo", "former_name", "Edo"]
+					]
+				}
+			]
+		},
+		{
+			"key": "quito",
+			"title": "Quito",
+			"cards": [
+				{
+					"text": "Quito is the capital of Ecuador.",
+					"facts": [
+						[":quito", "name", "Quito"],
+						[":ecuador", "name", "Ecuador"],
+						[":quito", "capital_of", ":ecuador"]
+					]
+				},
+				{
+					"text": "Quito lies high in the Andes, just south of the equator.",
+					"location": { "latitude": -0.1807, "longitude": -78.4678 },
+					"facts": [
+						[":quito", "latitude", "-0.1807"],
+						[":quito", "longitude", "-78.4678"]
+					]
+				},
+				{
+					"text": "The Spanish founded Quito on 6 December 1534, on the site of an Inca city.",
+					"facts": [
+						[":quito", "founded_on", "1534-12-06"]
+					]
+				}
+			]
+		}
+	]
+}

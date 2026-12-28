@@ -5,6 +5,7 @@ from core.models.bank_file_import import BankFileImport
 from core.models.bank_transaction import BankTransaction
 from core.models.bank_transaction_description_hint import BankTransactionDescriptionHint
 from core.models.daily_suggestion import DailySuggestion
+from core.models.deck import Deck
 from core.models.document import Document
 from core.models.event import Event
 from core.models.file import File
@@ -14,6 +15,8 @@ from core.models.flashcard_review import FlashcardReview
 from core.models.inbox import Inbox
 from core.models.job_execution import JobExecution
 from core.models.job_execution_log import JobExecutionLog
+from core.models.lesson import Lesson
+from core.models.lesson_card import LessonCard
 from core.models.maybe import Maybe
 from core.models.memory import Memory
 from core.models.project import Project
@@ -52,6 +55,9 @@ __all__ = [
 	'Flashcard',
 	'FlashcardGenerator',
 	'FlashcardReview',
+	'Deck',
+	'Lesson',
+	'LessonCard',
 	'ProjectUpdate',
 	'BankTransactionDescriptionHint',
 ]
