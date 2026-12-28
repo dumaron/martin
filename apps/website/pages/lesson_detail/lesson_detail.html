@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/flashcard-maps.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/lesson-card.css' %}" />
+<script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'flashcard-maps.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
+
+	{% if lesson.completed_at %}
+		<p>
+			Completed on {{ lesson.completed_at|date:"Y-m-d H:i" }}.
+			{% if fact_count %}
+				It added {{ fact_count }} fact{{ fact_count|pluralize }} to the knowledge base.
+			{% else %}
+				You already knew all its facts.
+			{% endif %}
+		</p>
+
+		<h2>New flashcards</h2>
+		{% if flashcards %}
+			<table>
+				<thead>
+					<tr><th>Card</th><th>Kind</th></tr>
+				</thead>
+				<tbody>
+					{% for flashcard in flashcards %}
+						<tr>
+							<td><a href="{% url 'flashcard_upsert_page.main_render' flashcard.id %}">{{ flashcard }}</a></td>
+							<td>{{ flashcard.card_kind.label }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		{% else %}
+			<p>None: no generator makes a card you don't already have from these facts.</p>
+		{% endif %}
+	{% else %}
+		<p>Not learned yet.</p>
+	{% endif %}
+
+	<h2>Cards</h2>
+	{% for card in cards %}
+		{% include "lesson_card/partial_lesson_card.html" %}
+	{% endfor %}
+</article>
+{% endblock %}

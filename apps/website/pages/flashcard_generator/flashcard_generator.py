@@ -1,11 +1,14 @@
 from django import forms
 from django.db.models import Count, Q
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.website.components.page_header import connected, page_header
 from apps.website.pages.page import Page
 from core.models import FlashcardGenerator
+from core.models.flashcard_kind import KINDS
 from core.mutations import sync_generated_flashcards
+from core.utils.fp import lmap
 
 
 class FlashcardGeneratorForm(forms.ModelForm):
@@ -23,6 +26,12 @@ class FlashcardGeneratorForm(forms.ModelForm):
 				initial=templates.get(field),
 				widget=forms.Textarea(attrs={'rows': 2}),
 			)
+
+	def query_fields(self):
+		return lmap(self.__getitem__, self.Meta.fields)
+
+	def template_fields(self):
+		return lmap(lambda field: self[f'{field}_template'], self.instance.card_kind().fields)
 
 	def clean(self):
 		cleaned_data = super().clean()
@@ -55,7 +64,14 @@ def _render(request, generator, form):
 	generators = FlashcardGenerator.objects.annotate(
 		card_count=Count('flashcards', filter=Q(flashcards__archived_at=None))
 	).order_by('name')
-	context = {'generator': generator, 'form': form, 'generators': generators, 'page_header': _header(generator)}
+	context = {
+		'generator': generator,
+		'form': form,
+		'kind': form.instance.card_kind(),
+		'kinds': KINDS.values(),
+		'generators': generators,
+		'page_header': _header(generator),
+	}
 	return render(request, 'flashcard_generator/flashcard_generator.html', context)
 
 
@@ -65,10 +81,24 @@ def main_render(request, generator_id=None):
 	return _render(request, generator, FlashcardGeneratorForm(instance=generator))
 
 
+@page.partial('template-fields')
+def template_fields(request):
+	kind = request.GET.get('kind')
+	if kind not in KINDS:
+		return HttpResponseBadRequest('Unknown flashcard kind')
+
+	form = FlashcardGeneratorForm(instance=FlashcardGenerator(kind=kind))
+	return render(request, 'flashcard_generator/partial_form_rows.html', {'fields': form.template_fields()})
+
+
 @page.action('<int?:generator_id>/save')
 def save_generator(request, generator_id=None):
 	generator = _generator_or_none(generator_id)
-	form = FlashcardGeneratorForm(request.POST, instance=generator)
+	kind = generator.kind if generator else request.POST.get('kind')
+	if kind not in KINDS:
+		return HttpResponseBadRequest('Unknown flashcard kind')
+
+	form = FlashcardGeneratorForm(request.POST, instance=generator or FlashcardGenerator(kind=kind))
 	if form.is_valid():
 		generator = form.save()
 		sync_generated_flashcards()

@@ -39,6 +39,13 @@ class Flashcard(models.Model):
 
 	class Meta:
 		db_table = 'flashcards'
+		constraints = [
+			models.UniqueConstraint(
+				fields=['kind', 'content'],
+				condition=Q(archived_at=None),
+				name='no_structurally_identical_flashcards',
+			)
+		]
 
 	def __str__(self):
 		return self.card_kind().title(self.content)
@@ -52,8 +59,11 @@ class Flashcard(models.Model):
 	def card_kind(self) -> FlashcardKind:
 		return KINDS[self.kind]
 
-	def identity(self) -> str:
-		return self.card_kind().identity(self.content)
+	def structure(self) -> str:
+		return self.card_kind().structure(self.content)
+
+	def structurally_identical(self) -> models.QuerySet[Flashcard]:
+		return Flashcard.objects.filter(kind=self.kind, content=self.content, archived_at=None).exclude(pk=self.pk)
 
 	@staticmethod
 	def due_now(now=None) -> models.QuerySet[Flashcard]:

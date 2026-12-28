@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block stylesheets %}
+<style>
+	.deck-instructions { width: 100%; box-sizing: border-box; margin-top: 8px; }
+	.deck-warning { color: var(--color-text-warning); }
+	.deck-section-title { font-size: 1rem; margin: 1.2rem 0 .3rem; }
+	tr.status-new td:last-child { color: var(--color-text-success); }
+	tr.status-removed td:last-child { color: var(--color-text-danger); }
+	tr.status-completed td { color: var(--color-text-duplicate); }
+</style>
+{% endblock %}
+
+{% block content %}
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
+	<p>
+		Choose the zip of a deck to see what it holds; nothing is saved until you import it. Importing a deck
+		again brings it up to date, and leaves the lessons you completed as they are.
+	</p>
+
+	<form method="post" enctype="multipart/form-data"
+		  action="{% url 'deck_import_page.actions.import_deck_file' %}"
+		  hx-post="{% url 'deck_import_page.actions.preview_deck' %}"
+		  hx-trigger="change"
+		  hx-encoding="multipart/form-data"
+		  hx-target="#deck-preview">
+		{% csrf_token %}
+		{{ form.deck_file.label_tag }} {{ form.deck_file }}
+		<div id="deck-preview">
+			{% if form.errors %}{% include "deck_import/partial_deck_preview.html" %}{% endif %}
+		</div>
+	</form>
+
+	<h2 class="deck-section-title">Have an AI write a deck</h2>
+	<p>
+		Paste these instructions in a chat and add the topic at the end. They include the names already in use, so
+		that the new facts connect to the ones you have.
+	</p>
+	<textarea class="deck-instructions" rows="18" readonly onclick="this.select()">{% include "deck_import/deck_instructions.txt" %}</textarea>
+</article>
+{% endblock %}

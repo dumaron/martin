@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load django_tables2 %}
+
+{% block content %}
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
+	<p>
+		A deck teaches one topic through short lessons. Completing a lesson adds the facts of its cards to the
+		knowledge base, and the generators turn them into flashcards.
+	</p>
+
+	{% render_table table %}
+</article>
+{% endblock %}

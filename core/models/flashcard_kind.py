@@ -29,8 +29,16 @@ class FlashcardKind(ABC):
 		if wrong:
 			raise ValidationError(f'Wrong type in a {self.name} flashcard: {", ".join(wrong)}')
 
+	def parse(self, values: dict[str, str]) -> Content | None:
+		try:
+			content = {field: field_type(values[field]) for field, field_type in self.fields.items()}
+			self.clean(content)
+		except ValueError, ValidationError:
+			return None
+		return content
+
 	@abstractmethod
-	def identity(self, content: Content) -> str: ...
+	def structure(self, content: Content) -> str: ...
 
 
 class TextKind(FlashcardKind):
@@ -41,7 +49,7 @@ class TextKind(FlashcardKind):
 	def title(self, content: Content) -> str:
 		return content['question']
 
-	def identity(self, content: Content) -> str:
+	def structure(self, content: Content) -> str:
 		return f'text({content["question"]!r}, {content["answer"]!r})'
 
 
@@ -53,7 +61,14 @@ class LocationKind(FlashcardKind):
 	def title(self, content: Content) -> str:
 		return content['place']
 
-	def identity(self, content: Content) -> str:
+	def clean(self, content: Content) -> None:
+		super().clean(content)
+		if not -90 <= content['latitude'] <= 90 or not -180 <= content['longitude'] <= 180:
+			raise ValidationError(
+				'A location needs a latitude between -90 and 90 and a longitude between -180 and 180'
+			)
+
+	def structure(self, content: Content) -> str:
 		return f'location({content["place"]!r}, {content["latitude"]}, {content["longitude"]})'
 
 

@@ -1,5 +1,6 @@
 (function () {
     const ATTRIBUTION = 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    const LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
     const PICKED = '#d9480f'
     const GUESSED = '#1c7ed6'
 
@@ -77,7 +78,18 @@
         })
     }
 
+    function setUpPlace(element) {
+        const place = [parseFloat(element.dataset.latitude), parseFloat(element.dataset.longitude)]
+        const map = blankMap(element).setView(place, 5, { animate: false })
+        L.tileLayer(LABELS_URL, { maxZoom: 18 }).addTo(map)
+        dot(place, PICKED).addTo(map)
+    }
+
     function setUp() {
+        document.querySelectorAll('[data-location-place]:not([data-ready])').forEach((element) => {
+            element.dataset.ready = ''
+            setUpPlace(element)
+        })
         document.querySelectorAll('[data-location-picker]:not([data-ready])').forEach((element) => {
             element.dataset.ready = ''
             setUpPicker(element)

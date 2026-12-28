@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
+
+	<p>No lesson to learn{% if learned_today %} &mdash; {{ learned_today }} learned today{% endif %}.</p>
+</article>
+{% endblock %}

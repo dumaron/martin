@@ -1,0 +1,13 @@
+{% load l10n %}
+<section class="lesson-card">
+	<p>{{ card.text }}</p>
+	{% if card.image %}
+		<img src="{{ card.image.url }}" alt="">
+	{% endif %}
+	{% if card.latitude is not None and card.longitude is not None %}
+		<div class="flashcard-map"
+			 data-location-place
+			 data-latitude="{{ card.latitude|unlocalize }}"
+			 data-longitude="{{ card.longitude|unlocalize }}"></div>
+	{% endif %}
+</section>

@@ -1,0 +1,122 @@
+{% if review %}
+	<h2 class="deck-section-title">{{ review.name }}</h2>
+	<p>
+		{% if review.deck %}Updates the deck you already have.{% else %}A new deck.{% endif %}
+		Its lessons to do hold {{ review.fact_count }} fact{{ review.fact_count|pluralize }}{% if review.known_count %},
+		{{ review.known_count }} of which already in the knowledge base or in another deck{% endif %}.
+	</p>
+
+	{% if review.coordinate_problems %}
+		<h2 class="deck-section-title deck-warning">Wrong coordinates</h2>
+		<ul>
+			{% for problem in review.coordinate_problems %}<li>{{ problem }}</li>{% endfor %}
+		</ul>
+	{% endif %}
+
+	{% if review.shared_names %}
+		<h2 class="deck-section-title deck-warning">Same name as another entity</h2>
+		<p>If they are the same thing, the deck should use the same entity.</p>
+		<ul>
+			{% for entity, name, others in review.shared_names %}
+				<li><code>{{ entity }}</code> is called {{ name }}, like <code>{{ others|join:', ' }}</code></li>
+			{% endfor %}
+		</ul>
+	{% endif %}
+
+	{% if review.added_values %}
+		<h2 class="deck-section-title deck-warning">Facts that already have another value</h2>
+		<p>Fine when both are true, a mistake when only one can be.</p>
+		<table>
+			<thead>
+				<tr><th>Subject</th><th>Predicate</th><th>New value</th><th>Existing values</th></tr>
+			</thead>
+			<tbody>
+				{% for fact, values in review.added_values %}
+					<tr>
+						<td>{{ fact.0 }}</td>
+						<td>{{ fact.1 }}</td>
+						<td>{{ fact.2 }}</td>
+						<td>{{ values|join:', ' }}</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	{% endif %}
+
+	{% if review.new_predicates %}
+		<h2 class="deck-section-title deck-warning">New predicates</h2>
+		<p>
+			<code>{{ review.new_predicates|join:', ' }}</code><br>
+			{% if review.used_predicates %}
+				Check that none repeats one you already use:
+				<code>{{ review.used_predicates|join:', ' }}</code>
+			{% endif %}
+		</p>
+	{% endif %}
+
+	{% if review.unasked_predicates %}
+		<h2 class="deck-section-title deck-warning">Predicates without flashcards</h2>
+		<p>
+			No generator uses <code>{{ review.unasked_predicates|join:', ' }}</code>: you will learn these facts, but
+			nothing will ask you about them.
+		</p>
+	{% endif %}
+
+	<h2 class="deck-section-title">Generators</h2>
+	{% if review.generators %}
+		<table>
+			<thead>
+				<tr><th>Name</th><th>Effect</th></tr>
+			</thead>
+			<tbody>
+				{% for generator in review.generators %}
+					<tr class="status-{{ generator.status }}">
+						<td>{{ generator.name }}</td>
+						<td>
+							{% if generator.status == 'new' %}
+								New
+							{% elif generator.status == 'replaced' %}
+								Replaced by the one in the file
+							{% else %}
+								Deleted, and its flashcards archived
+							{% endif %}
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	{% else %}
+		<p>This deck brings no generators.</p>
+	{% endif %}
+
+	<h2 class="deck-section-title">Lessons</h2>
+	<table>
+		<thead>
+			<tr><th>Title</th><th>Cards</th><th>Facts</th><th>Effect</th></tr>
+		</thead>
+		<tbody>
+			{% for lesson in review.lessons %}
+				<tr class="status-{{ lesson.status }}">
+					<td>{{ lesson.title }}</td>
+					<td>{{ lesson.card_count }}</td>
+					<td>{{ lesson.fact_count }}</td>
+					<td>
+						{% if lesson.status == 'new' %}
+							New
+						{% elif lesson.status == 'replaced' %}
+							Replaced by the one in the file
+						{% elif lesson.status == 'completed' %}
+							Already completed, stays as it is
+						{% else %}
+							Deleted
+						{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	<button type="submit">Import deck</button>
+{% else %}
+	<div class="form-error">{{ form.deck_file.errors }}</div>
+{% endif %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{% static 'leaflet/leaflet.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/flashcard-maps.css' %}" />
+<link rel="stylesheet" href="{% static 'styles/lesson-card.css' %}" />
+<script src="{% static 'leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'flashcard-maps.js' %}" defer></script>
+<style>
+	.lesson-steps { display: flex; gap: 16px; }
+	.lesson-endings { display: flex; gap: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<article class="sheet">
+	{% include "page_header/partial_page_header.html" %}
+
+	<p>
+		Card {{ card_number }} of {{ card_count }}{% if learned_today %} &mdash; {{ learned_today }} lesson{{ learned_today|pluralize }} learned today{% endif %}
+	</p>
+
+	{% include "lesson_card/partial_lesson_card.html" %}
+
+	<div class="lesson-steps">
+		{% if card_number > 1 %}
+			<a href="{% url 'learn_lessons_page.main_render' lesson.id card_number|add:-1 %}">Previous</a>
+		{% endif %}
+		{% if card_number < card_count %}
+			<a href="{% url 'learn_lessons_page.main_render' lesson.id card_number|add:1 %}">Next</a>
+		{% elif card_count > 1 %}
+			<a href="{% url 'learn_lessons_page.main_render' lesson.id 1 %}">Start over</a>
+		{% endif %}
+	</div>
+
+	{% if card_number == card_count %}
+		<h2>Complete the lesson and&hellip;</h2>
+		<form method="post" action="{% url 'learn_lessons_page.actions.complete' %}" class="lesson-endings">
+			{% csrf_token %}
+			<input type="hidden" name="lesson_id" value="{{ lesson.id }}">
+			<button type="submit" name="and_then" value="learn">Learn the next one</button>
+			<button type="submit" name="and_then" value="review">Review flashcards</button>
+			<button type="submit" name="and_then" value="stop">Stop here</button>
+		</form>
+	{% endif %}
+</article>
+{% endblock %}

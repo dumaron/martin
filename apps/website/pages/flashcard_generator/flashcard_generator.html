@@ -6,24 +6,34 @@
 	<p>
 		A generator makes a flashcard for each result of its query, filling the <code>$variables</code> of the
 		query into the templates. Its cards follow the knowledge base: they are created, archived and brought back
-		whenever a generator, a rule or a fact changes.
+		whenever a generator, a rule or a fact changes. A result makes no card when it leaves
+		a variable of the templates empty, or when its latitude or longitude is not a valid number.
 	</p>
 
 	<form method="post" action="{% if generator %}{% url 'flashcard_generator_page.actions.save_generator' generator.id %}{% else %}{% url 'flashcard_generator_page.actions.save_generator' %}{% endif %}">
 		{% csrf_token %}
 		<table class="form">
 			<tbody>
-				{% for field in form %}
-					<tr>
-						<th>{{ field.label_tag }}</th>
-						<td>
-							{{ field }}
-							{% if field.errors %}
-								<div class="form-error">{{ field.errors }}</div>
-							{% endif %}
-						</td>
-					</tr>
-				{% endfor %}
+				<tr>
+					<th><label for="id_kind">Kind:</label></th>
+					<td>
+						{% if generator %}
+							{{ kind.label }}
+						{% else %}
+							<select name="kind" id="id_kind"
+									hx-get="{% url 'flashcard_generator_page.partials.template_fields' %}"
+									hx-target="#template-fields">
+								{% for item in kinds %}
+									<option value="{{ item.name }}" {% if item == kind %}selected{% endif %}>{{ item.label }}</option>
+								{% endfor %}
+							</select>
+						{% endif %}
+					</td>
+				</tr>
+				{% include "flashcard_generator/partial_form_rows.html" with fields=form.query_fields %}
+			</tbody>
+			<tbody id="template-fields">
+				{% include "flashcard_generator/partial_form_rows.html" with fields=form.template_fields %}
 			</tbody>
 		</table>
 		<button type="submit">Save</button>
